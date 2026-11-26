@@ -8,7 +8,7 @@
 - Profile 層 `skills/` 使用 **symlink** 指向全域 `~/.hermes/skills/<category>/<skill>`。
 - 保留 `.no-bundled-skills` 標記（避免 `hermes update` 自動種子塞入全部 bundled skills）。
 - 只分配職責明確需要的 skill，避免 context 負擔（D26 精簡精神）。
-- 所有 profile 一律保留 `plur-memory.SKILL.md`。
+- Plur 已於 2026-11-26 移除；不再保留 `plur-memory.SKILL.md`（改用 OpenViking，詳 `openviking-memory-layer.md`。
 
 ## 分配表
 
@@ -30,7 +30,7 @@
 | Plugin | 版本 | 狀態 | 備註 |
 |---|---|---|---|
 | `platforms/feishu` | bundled 1.0.0 | enabled | secretary gateway 用（全域 + secretary config）；現由 default multiplexer 服務（見 `gateway-multiplex.md`） |
-| `plur` | 0.17.2 | enabled | 全部 8 profile；`pip` 最新版 |
+| `plur` | 0.17.2 | **retired（2026-11-26 移除）** | 原 8 profile 跨角色共享記憶；已以 OpenViking 接上（詳 `openviking-memory-layer.md`。
 | `web/ddgs` | bundled 1.0.0 | enabled | 全域 config 仍列出但**不再實際作為主要 backend**（web backend 本地化後保留作 legacy fallback） |
 | `web-searxng` | bundled 1.0.0 | enabled | 搜尋 3 角色 `web.search_backend`（K6 :8088） |
 | `web-firecrawl` | bundled 1.0.0 | enabled | 全域 fallback + 搜尋 3 角色 `web.extract_backend`（K6 :3002 self-host） |

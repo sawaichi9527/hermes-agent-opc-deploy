@@ -64,7 +64,7 @@ hermes gateway migrate --multiplex
 memory 爆掉時，事實下沉的正確層級：
 - **repo docs**（hermes-agent-opc-deploy）：部署/架構事實（git clone 後仍在，不佔 session prefill）——**最佳下沉層**。
 - **skill**：當相關時才載入的程序/工作流。
-- **plur**：跨角色共享經驗。**不適合**單 profile 部署事實（會 leak 進其他角色）。
+- **OpenViking**：跨角色共享經驗。**不適合**單 profile 部署事實（user scope 外會 leak 進其他角色）。
 - **native memory**：每次都要快速查的短事實，留一行指標即可。
 
 ## 收斂成果（2026-09-27）

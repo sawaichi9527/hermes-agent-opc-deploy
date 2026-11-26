@@ -79,8 +79,8 @@ cron_91d908e7d563_20260818_161214|cron|secretary
 ## 4. 設計後果（重要）
 
 - **Worker 的對話 context 不跨任務延續**——每次都是空 session 起手，只重新載入：
-  SOUL.md 身份、profile 記憶（`MEMORY.md` / `USER.md`）、skills、toolsets、Plur 共享記憶（`project:freelancer`）。
-- **跨任務狀態完全靠記憶層扛**：MEMORY.md / Plur / Runes / 檔案產物（`/home/eye/Downloads/`），而非 session。
+  SOUL.md 身份、profile 記憶（`MEMORY.md` / `USER.md`）、skills、toolsets、OpenViking 共享記憶（`project:freelancer`）。
+- **跨任務狀態完全靠記憶層扛**：MEMORY.md / OpenViking / Runes / 檔案產物（`/home/eye/Downloads/`），而非 session。
 - 與 D3 序列化設計一致：一次一個 process、無 parallel、無 context 膨脹（每次乾淨）。
 - 副作用：worker「記不住」上次任務的對話細節；若要延續，需透過 handoff packet 或寫檔傳遞，並由 secretary 的持久 session 承接整體脈絡。
 

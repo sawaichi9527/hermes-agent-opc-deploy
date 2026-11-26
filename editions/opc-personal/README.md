@@ -17,7 +17,7 @@ opencode-researcher 獨立第 8 profile，內部 MoA（D5/D5a/D5b）
 
 ## 特性（對比 GENERIC）
 
-- 記憶：3 層（native + Plur + Runes）
+- 記憶：3 層（native + OpenViking + Runes；plur 2026-11-26 移除，詳 `editions/opc-personal/openviking-memory-layer.md`）
 - 破壞性白名單：三級完整（L3 硬熔斷需 K6 wrapper，caveat 1）
 - cron 治理：雙檔 `rss_seeds.json`/`rss_suggestions.json` + pre_approved + governance audit cron
 - MoA / A2A：opencode-researcher 內部 MoA；A2A 留給未來 Pi 5（D6/D21）

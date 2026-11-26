@@ -11,7 +11,7 @@ Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer �
 如果你要接手這個部署，依序讀：
 
 1. **`docs/planning/handoff.md`** — 完整 session log（M0–M8 + 後續優化），含「下個 session 進入指引」「SSH 機器資訊」「關鍵外部 repo」。這是接手的第一份文件。
-2. **`docs/editions/opc-personal/architecture-overview.md`** — 多 profile + kanban + plur 通用架構。
+2. **`docs/editions/opc-personal/architecture-overview.md`** — 多 profile + kanban + OpenViking 通用架構。（plur 2026-11-26 換成 OpenViking）
 3. **`docs/editions/opc-personal/gateway-multiplex.md`** — gateway 現行架構（default multiplexer 統一服務 9 profile）。
 4. **`docs/editions/opc-personal/session-mechanism.md`** — session 生命週期。
 5. **`scripts/`** — deploy / verify / setup 腳本（依 README 下方「OPC-PERSONAL setup 腳本」執行）。
@@ -25,7 +25,7 @@ Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer �
 || 角色 | 5（secretary, coordinator, researcher, builder, writer） | 8（5 core + runes-holder + aeon-builder + opencode-researcher） |
 || 算力預設 | 雲端（provider **placeholder**，使用者自選） | Strix Halo 本機 `ornith-1.5-35b-a3b`（aggregator）+ DGX vLLM 遠端實作（aeon-builder）+ OpenCode Go reference 顧問（provider 可抽換，見 `opencode-researcher-moa-profile.md`） |
 || secretary 綁定 | 不綁 Lark；`gateway setup` 多選平台 | Lark/Feishu |
-|| 記憶 | 1 層（native only） | 3 層（native + Plur + Runes） |
+|| 記憶 | 1 層（native only） | 3 層（native + OpenViking + Runes） |
 || cron 治理 | 無 | 雙檔 `rss_seeds.json`/`rss_suggestions.json` + pre_approved + governance audit cron |
 || 破壞性白名單 | L1/L2 簡化（無 L3 硬熔斷） | 三級完整（L3 需 K6 wrapper） |
 || MoA / A2A | 無 | opencode-researcher 內部 MoA + A2A 留給未來 Pi 5 |
@@ -42,7 +42,7 @@ VERSION                        # 0.23.2
 docs/planning/handoff.md       # ★接手第一份：完整 session log + 進入指引 + SSH/repo 資訊
 docs/shared/                   # 共用文件（guarded-apply-contract、安全守則）
 docs/editions/{generic,opc-personal}/   # edition 專屬文件：
-  architecture-overview.md     # 通用架構（多 profile + kanban + plur，不含 Runes）
+  architecture-overview.md     # 通用架構（多 profile + kanban + OpenViking，不含 Runes）
   gateway-multiplex.md         # ★現行 gateway 架構（default multiplexer 統一服務 9 profile）
   session-mechanism.md         # session 生命週期（secretary 持久 / worker oneshot）
   kanban-dispatch.md           # v0.21.3+ 多 profile 分派機制
@@ -51,7 +51,7 @@ docs/editions/{generic,opc-personal}/   # edition 專屬文件：
   cron-external-worker-interpreter-fix.md # ★cron external worker interpreter fix 正式修訂（re-exec 根因，commit `069b677d46`，取代 venv workaround）
   plur-memory-layer.md         # Plur 跨角色記憶層
   runes-approval-ux.md         # Runes 審批 UX
-  runes-governance-architecture.md  # 完整四層治理架構（多 profile + kanban + Plur + runes-holder）
+  runes-governance-architecture.md  # 完整四層治理架構（多 profile + kanban + OpenViking + runes-holder）
   skill-allocation.md          # skill/plugin 分配與 inventory
   gateway-multiplex-upgrade.md # ★升級經驗 v0.21.3→v0.21.5（worker spawn bug + memory 監控）
   hermes-upgrade-verify.md     # ★v0.22.4 升級驗證記錄 + 可重複健康檢查序列（schema v32/multiplex/cron smoke test）
@@ -85,7 +85,7 @@ config/                        # shared defaults
 ```bash
 bash scripts/m0-capability-check.sh                # 端點/套件可達性（M0）
 bash scripts/jobs-json-init.sh --apply             # jobs.json 初始化（M4）
-bash scripts/setup-plur.sh --apply                 # 8 profiles 啟用 plur（M7）
+bash scripts/setup-plur.sh --apply                 # 8 profiles 啟用 plur（M7；2026-11-26 已以 OpenViking 取代，腳本保留作歷史）
 bash scripts/setup-opencode-moa-profile.sh --apply      # opencode-researcher MoA preset（M6b）
 bash scripts/approvals-deny-init.sh --apply        # D18 L3 deny 清單（M6a）
 bash scripts/align-secretary-model.sh --apply      # 對齊 secretary 模型到 coordinator/builder/writer/researcher（2026-08-24）

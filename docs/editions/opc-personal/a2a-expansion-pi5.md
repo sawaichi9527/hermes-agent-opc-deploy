@@ -39,7 +39,7 @@ a2a_call(pi5-helper, ...)      # 跨機派單
 
 ## Pi 5 記憶策略（建議）
 
-- 只 Plur 共享（git 同步 `global` / `project:opc` scope）。
+- 跨角色記憶現由 OpenViking 共享（user 層級 resources 8 profile 可讀；git 同步 `project:freelancer` scope）。Plur 已移除。
 - Runes **不進** Pi 5。
 
 ## 狀態

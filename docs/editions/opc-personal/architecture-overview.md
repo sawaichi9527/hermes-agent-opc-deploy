@@ -1,6 +1,6 @@
-# OPC 通用架構：多 profile agents + kanban board dispatch + plur 記憶層
+# OPC 通用架構：多 profile agents + kanban board dispatch + OpenViking 記憶層
 
-**適用 hermes-agent v0.21.3（2026-09-15）。** 本檔只講解「多 profile agent + kanban board 分派 + plur 記憶層」這三層**通用架構**，**不含** runes-holder / hermes-runes-md-wiki 治理層。
+**適用 hermes-agent v0.23.4。** 本檔只講解「多 profile agent + kanban board 分派 + OpenViking 記憶層」這三層**通用架構**，**不含** runes-holder / hermes-runes-md-wiki 治理層。（plur 於 2026-11-26 換成 OpenViking，詳 `openviking-memory-layer.md`。
 
 > **為什麼有這份檔？** 只想部署多 agent 協作的 forker 不需要 Runes 治理那層。本檔是自足的通用版；要加 Runes 治理見 `runes-approval-ux.md` 與 `kanban-dispatch.md` §10。
 
@@ -18,7 +18,7 @@ Freelancer 環境有 **8 個 OPC worker profile**（coordinator / researcher / o
 |---|---|
 | **多 profile agents** | 專業分工（coordinator 路由、researcher 蒐證、writer 產出…）|
 | **kanban board dispatch** | 限流——確保單執行緒後端同時只接一個 worker，防 chain 崩 |
-| **plur 記憶層** | 跨角色共享經驗，避免每次任務都從零開始 |
+| **OpenViking 記憶層** | 跨角色共享經驗（2026-11-26 取代 plur），避免每次任務都從零開始 |
 
 ---
 
@@ -98,44 +98,46 @@ $HM kanban stats | grep -E "running|ready"
 
 ---
 
-## 4. plur 記憶層（跨角色共享）
+## 4. OpenViking 記憶層（跨角色共享）
 
 ### 三層記憶堆疊的中層
 | 元件 | 版本 / 型態 | 角色 |
 |---|---|---|
-| `plur-hermes` | pip plugin **0.17.2** | 註冊 `pre_llm_call` / `post_llm_call` hooks，自動 learn / inject |
-| `@plur-ai/cli` | npm global **0.9.4** | CLI bridge；`~/.plur/` 儲存 |
-| `~/.plur/` | engrams（約 120 engrams / 2300+ episodes） | 共享記憶本體 |
+| `openviking` | v0.5.6，非 root，內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933` |
+| llama-embed (bge-m3 Q8) | Vulkan，port 1934 | 嵌入（本地 iGPU 加速）|
+| `~/bin/ov-task-note` | helper | user 層級寫任務經驗卡（8 profile 可讀）|
 
 ### 啟用
 ```bash
-pip install plur-hermes            # 0.17.2；若已裝但缺 Hermes plugin 則重裝補齊
-npm i -g @plur-ai/cli              # 既有
+# OpenViking 容器（非 root uid 1000，內嵌 VectorDB，port 1933）
+docker compose up -d openviking
 
-# 8 profiles 全部啟用 plugin
-hermes -p <role> config set plugins.enabled plur    # 每個 profile
+# llama-embed bge-m3 Q8（Vulkan，port 1934；本地 iGPU 加速）隨服務一併部署
 
-# 驗證：每個 profile 都看得到 plur 工具
-hermes -p <role> tools list | grep plur
+# 8 profiles 全部指向 OpenViking 記憶 provider
+hermes -p <role> config set memory.provider openviking    # 每個 profile
+
+# 驗證：每個 profile 都看得到 openviking 工具
+hermes -p <role> tools list | grep openviking
 ```
 
-### 自動注入 vs 主動 recall
-- **自動注入（現行主要機制）**：`pre_llm_call` hook 已在每次 LLM 前 inject 相關 engram（hybrid search: BM25 + embeddings）。不需要手動調 tool。
-- **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `plur_recall --scope project:freelancer --query "<任務主題>"`，把自動注入可能漏掉的跨領域經驗帶進每個 worker 的 handoff。這是對自動注入的**補充**，不是取代。
+### 檢索召回 vs 主動 recall
+- **檢索召回（主要機制）**：OV 不自動 inject；coordinator 對高價值/跨領域任務在產出 handoff packet 前跑 `viking_search` 召回相關經驗卡。
+- **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `viking_search`，把相關的任務經驗卡帶進每個 worker 的 handoff。這是對自動檢索的**補充**，不是取代。
 
 ### Scope 紀律
-- **新 shared learns 一律 `project:freelancer`**（不要散落一堆 `global`）。`global` 會 leak 進每個 project。
-- **關鍵長期規則**：`plur promote`（設 retrieval_strength 0.7）或 feedback 強化，避免衰減退出注入範圍。
-- **中文 statement 帶英文關鍵字**（BGE-small 英文 embedder），提高 recall 命中。
+- **新 shared learns 一律 `project:freelancer`**（不要散落一堆 `global`）。
+- **操作知識放 user 層級 resources**（8 profile 可顯式讀取）；peer 層級對其他 profile 是 PERMISSION_DENIED。
+- **中文 statement 帶英文關鍵字**（bge-m3 多語 embedder），提高 recall 命中。
 
 ### 成本取捨
-deliberate recall 增加一次 prefill（地端有限算力模型環境下的既定約束）。chain 已長時只在高價值任務才主動 recall，一般任務靠自動注入即可。
+嵌入走本地 llama.cpp Vulkan（bge-m3 batch 約 2.76× iGPU 加速）。索引 async，剛寫完等幾秒。
 
 ---
 
 ## 5. 完整概念驗證（實測記錄）
 
-2026-09-15 我們用一條真實跨領域 board 任務驗證了「多 profile + kanban + plur」的完整架構：
+2026-09-15 我們用一條真實跨領域 board 任務驗證了「多 profile + kanban + 記憶層」的完整架構（當時記憶層為 plur，2026-11-26 後改 OpenViking）：
 
 **任務**：評估是否導入 context compression MCP tool（headroomlabs-ai/headroom）。
 
@@ -152,7 +154,7 @@ deliberate recall 增加一次 prefill（地端有限算力模型環境下的既
 
 本檔是**通用版**，不含 runes-holder / hermes-runes-md-wiki。Runes 治理是**可選的第四層**：
 
-- **一般 forker**：多 profile + kanban + plur 已足夠。
+- **一般 forker**：多 profile + kanban + OpenViking 已足夠。
 - **需要受治理長期知識**：加 runes-holder（經 secretary 中介的使用者同意 + approval token），把每次任務的經驗系統化轉成 governed wiki candidate。見 `runes-approval-ux.md`。
 
 Runes 存取治理**僅能透過 profile agent runes-holder 執行**（經 coordinator 路由），不直接操作 wiki。
@@ -177,17 +179,15 @@ done
 sleep 70
 $HM kanban stats | grep -E "running|ready"   # 應 running=1
 
-# 4. 啟用 plur（若未啟用）
+# 4. 確認 8 profile 都指向 OpenViking
 for p in secretary coordinator researcher writer builder aeon-builder runes-holder opencode-researcher; do
-  hermes -p $p config set plugins.enabled plur
+  hermes -p $p config get memory.provider   # 應為 openviking
 done
-hermes -p coordinator tools list | grep plur   # 應見 plur + plur-meta
+hermes -p coordinator tools list | grep openviking   # 應見 openviking 工具
 
-# 5. populate project:freelancer engrams（首次）
-PLUR=~/.nvm/versions/node/v22.22.3/bin/plur
-$PLUR learn --scope project:freelancer "kanban board dispatch: secretary is board entry using 'hermes kanban create --assignee coordinator'; dispatcher enforces max_in_progress_per_profile=1"
-```
+# 5. 寫第一張任務經驗卡（user 層級，8 profile 可讀）
+~/bin/ov-task-note --file note.md --task M001 --project freelancer --profile secretary```
 
 ---
 
-*本檔為 OPC 通用架構（多 profile + kanban + plur）單一事實來源，不含 Runes 治理層。*
+*本檔為 OPC 通用架構（多 profile + kanban + OpenViking）單一事實來源，不含 Runes 治理層。（plur 於 2026-11-26 換成 OpenViking，詳 `openviking-memory-layer.md`。*

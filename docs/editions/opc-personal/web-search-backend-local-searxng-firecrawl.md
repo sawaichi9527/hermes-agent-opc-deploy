@@ -151,7 +151,7 @@ agent 會自己 `grep` config 然後「推斷」backend——那只是讀檔案�
 
 ### 教訓 #4：事實下沉層級
 
-本檔屬於「部署/架構事實」→ 放 repo docs（git clone 後仍在，不佔 session prefill），是最佳下沉層。不要塞進 native memory 或 plur（plur 會 leak 進其他角色）。
+本檔屬於「部署/架構事實」→ 放 repo docs（git clone 後仍在，不佔 session prefill），是最佳下沉層。不要塞進 native memory 或 OpenViking（user scope 外會 leak 進其他角色）。
 
 ## 快速重做清單（新機器接手）
 

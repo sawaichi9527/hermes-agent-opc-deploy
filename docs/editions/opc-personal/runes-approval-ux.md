@@ -1,6 +1,6 @@
 # Runes 審批 UX（#5 / P3 接線，2026-08-15）
 
-**適用 hermes-agent v0.20.0 + hermes-runes-md-wiki v0.7.6-dev**。runes-holder 對 `hermes-runes-md-wiki` 的**所有操作一律透過 runes-shield 層提供的 native wrapper**（見下），P0 approve/reject/promote = human-only；審批採「Lark 純文字關鍵字 + SOUL 層象徵 token」；runes 不在調用拓撲軸內，只在記憶生命週期軸上（可選時下沉、缺席時 PLUR 扛責）。
+**適用 hermes-agent v0.20.0 + hermes-runes-md-wiki v0.7.6-dev**。runes-holder 對 `hermes-runes-md-wiki` 的**所有操作一律透過 runes-shield 層提供的 native wrapper**（見下），P0 approve/reject/promote = human-only；審批採「Lark 純文字關鍵字 + SOUL 層象徵 token」；runes 不在調用拓撲軸內，只在記憶生命週期軸上（可選時下沉、缺席時 OpenViking 扛責）。
 
 ## Native Wrapper ONLY 原則
 
@@ -120,7 +120,7 @@ shield invocation / decision store:
 runes 可用 + 已批准  -> 候選下沉：forge create-flat 建 draft -> approve/reject 狀態變更
                        -> operation manifest 審計（真實寫入，非意圖）
 runes 不可用/未同意  -> 不硬寫 wiki；回 coordinator 標「無 Runes 治理佐證」
-                       -> 請求端 profile 以 PLUR / native memory 扛責
+                       -> 請求端 profile 以 OpenViking / native memory 扛責
 ```
 
 ## 唯一路由
@@ -132,7 +132,7 @@ secretary 與所有 worker 只能經 **coordinator** 到 runes-holder（retrieve
 - 3 SOUL（coordinator / secretary / runes-holder）同步 K6（backup `.bak.20260815-154055`），ping PASS。
 - 全部白名單命令（唯讀 + 寫入）`approvals test` = **allow**。
 - **e 下沉測試（真實版）**：runes-holder 以 forge native wrapper 執行 `create-flat --write` 建 draft（`status: draft` + manifest）→ 執行 `forge.py approve`（`status: draft→approved` + manifest `forge-approve-*.json`）→ 全鏈路 PASS；測試產物已清理。
-- **f 故障回退測試**：runes-holder/wiki 不可用 → coordinator 標「無 Runes 治理佐證」+ 不假裝 PLUR 替代治理證據 PASS。
+- **f 故障回退測試**：runes-holder/wiki 不可用 → coordinator 標「無 Runes 治理佐證」+ 不假裝 OpenViking 替代治理證據 PASS。
 
 ## 剩餘（#8）
 

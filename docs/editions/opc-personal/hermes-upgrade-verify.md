@@ -11,7 +11,7 @@
 
 ## 1. v0.22.1→v0.22.4 對 OPC 架構的影響評估
 
-deploy repo 定義的 8-profile 架構（SOUL / routing / kanban / plur / Runes）**活在 repo 自己的 `config/`、`editions/`、`scripts/`**，不是 hermes-agent 核心碼。更新核心不會覆寫你的 profile 定義。真正的風險在於 **v0.22.3 是一個未文件化的大滾動（~620 PR / 2,911 commits）**，直接動到架構依賴的領域。
+deploy repo 定義的 8-profile 架構（SOUL / routing / kanban / OpenViking / Runes）**活在 repo 自己的 `config/`、`editions/`、`scripts/`**，不是 hermes-agent 核心碼。更新核心不會覆寫你的 profile 定義。真正的風險在於 **v0.22.3 是一個未文件化的大滾動（~620 PR / 2,911 commits）**，直接動到架構依賴的領域。
 
 ### 三項最實質的變動
 

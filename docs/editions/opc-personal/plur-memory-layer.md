@@ -1,5 +1,7 @@
 # Plur 記憶層（D7，M7 實測）
 
+> **RETIRED（2026-11-26）**：Plur 已移除，本層由 OpenViking 接上相同職能（詳 `openviking-memory-layer.md`。本檔保留作歷史記錄。
+
 **適用 hermes-agent v0.21.3**。三層記憶堆疊（native + Plur + Runes）的中層：跨角色共享、ACT-R 衰減、中期 lifecycle。
 
 ## 組成（M7 實測確認）

@@ -1,9 +1,9 @@
-# OPC-PERSONAL 完整治理架構（四層：多 profile + kanban + Plur + Runes）
+# OPC-PERSONAL 完整治理架構（四層：多 profile + kanban + OpenViking + Runes）
 
-**適用 hermes-agent v0.21.3 + hermes-runes-md-wiki v0.7.6-dev（2026-09-16 落地）**。
-這是 OPC-PERSONAL 的**完整層級架構**：在通用多 profile + kanban + Plur 之上，疊加 runes-holder + hermes-runes-md-wiki 的長期受治理記憶層。
+**適用 hermes-agent v0.23.4 + hermes-runes-md-wiki v0.7.6-dev。** 記憶層於 2026-11-26 由 Plur 換成 OpenViking（詳 `openviking-memory-layer.md`）。
+這是 OPC-PERSONAL 的**完整層級架構**：在通用多 profile + kanban + OpenViking 之上，疊加 runes-holder + hermes-runes-md-wiki 的長期受治理記憶層。
 
-> 只想要「多 profile + kanban + Plur」（不含 Runes）的 forker，見 `architecture-overview.md`。
+> 只想要「多 profile + kanban + OpenViking」（不含 Runes）的 forker，見 `architecture-overview.md`。（Plur 於 2026-11-26 移除，詳 `openviking-memory-layer.md`）
 > 只想知道「board 怎麼分派」，見 `kanban-dispatch.md`。
 > 只想知道「Runes 審批 UX / native wrapper / token」，見 `runes-approval-ux.md`。
 
@@ -18,10 +18,10 @@ Freelancer 環境有 **8 個 OPC worker profile**（secretary / coordinator / re
 | 層 | 解決的問題 | 元件 |
 |---|---|---|
 | **L0 分派** | 多 profile 直 spawn 併發擠爆單執行緒後端 → chain 斷裂 | kanban board + `max_in_progress_per_profile=1` |
-| **L1 短中期記憶** | 跨角色共享經驗（選型、失敗教訓、workflow 定案）會衰減、需紀律 | Plur（`project:freelancer` scope + deliberate recall）|
+| **L1 短中期記憶** | 跨角色共享經驗（選型、失敗教訓、workflow 定案）；索引式檢索、需紀律 | OpenViking（2026-11-26 取代 Plur；`project:freelancer` scope + deliberate recall）|
 | **L2 長期受治理記憶** | 把「值得長期的知識」系統化轉成 governed evidence，且寫入需 human approval | runes-holder + hermes-runes-md-wiki（forge native wrapper + Lark 批准關鍵字）|
 
-L1 / L2 不在調用拓撲軸內（worker 不直接呼叫），只在**記憶生命週期軸**上——可選時下沉、缺席時 PLUR / native memory 扛責。
+L1 / L2 不在調用拓撲軸內（worker 不直接呼叫），只在**記憶生命週期軸**上——可選時下沉、缺席時 OpenViking / native memory 扛責。
 
 ---
 
@@ -45,26 +45,26 @@ dispatcher 預設 **60s tick** 唤醒 coordinator-as-worker（注入 `kanban_*` 
 
 ---
 
-## 2. L1 — Plur 記憶層（短/中期跨角色共享）
+## 2. L1 — OpenViking 記憶層（短/中期跨角色共享）
 
-三層記憶堆疊的中層：跨角色共享、ACT-R 衰減、中期 lifecycle。
+三層記憶堆疊的中層：跨角色共享、索引式檢索、中期 lifecycle。（Plur 於 2026-11-26 移除，改 OpenViking）
 
 | 元件 | 版本 / 型態 | 角色 |
 |---|---|---|
-| `plur-hermes` | pip plugin（`plugins.enabled: plur`，8 profiles 全啟）| `pre_llm_call` / `post_llm_call` hooks 自動 learn / inject |
-| `@plur-ai/cli` | npm global CLI bridge；`~/.plur/` 儲存 | engrams 本體 |
+| `openviking` | v0.5.6，非 root（uid 1000），內嵌 VectorDB，`http://127.0.0.1:1933` | 索引式跨角色共享記憶本體 |
+| llama-embed (bge-m3 Q8) | Vulkan，port 1934 | 嵌入（本地 iGPU 加速）|
 
 ### 在分派中的應用
-- **自動注入（現行主要機制）**：`pre_llm_call` hook 每次 LLM 前 inject 相關 engram（hybrid search: BM25 + embeddings）。不需要手動調 tool。
-- **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `plur_recall --scope project:freelancer --query "<主題>"`，把自動注入可能漏掉的跨領域經驗帶進 worker handoff。
-- **成本取捨**：deliberate recall 增加一次 prefill（地端現實約束）。chain 已長時只在高價值任務主動 recall。
+- **檢索召回（現行主要機制）**：OV 不自動 inject；高價值任務在產出 handoff packet 前跑 `viking_search` 召回相關經驗（詳 `openviking-memory-layer.md`）。
+- **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `viking_search`，把 OV 裡相關的任務經驗卡帶進 worker handoff。
+- **成本取捨**：deliberate recall / 嵌入都增加一次 prefill（地端現實約束）。chain 已長時只在高價值任務主動 recall。
 
 ### Scope 紀律
-- 新 shared learns 一律 `project:freelancer`（不要散落 `global`）。
-- 關鍵長期規則用 `plur promote`（retrieval_strength 0.7）避免衰減。
-- 中文 statement 帶英文關鍵字（BGE-small 英文 embedder），提高 recall 命中。
+- 新 shared learns 一律 `project:freelancer` scope；操作知識放 user 層級 resources（8 profile 可讀），散落 peer。
+- OV 為索引式記憶，無 Plur 的 ACT-R 衰減問題，但索引 async（寫完等幾秒）。
+- 中文 statement 帶英文關鍵字（bge-m3 多語 embedder），提高 recall 命中。
 
-詳 `plur-memory-layer.md`。
+詳 `openviking-memory-layer.md`（Plur 歷史見 `plur-memory-layer.md`，RETIRED）。
 
 ---
 
@@ -113,7 +113,7 @@ secretary 與所有 worker **只能經 coordinator 到 runes-holder**（retrieve
 
 2. dispatcher tick 唤醒 coordinator-as-worker（注入 kanban_* 工具）
 
-3. coordinator 分派前 deliberate recall → plur_recall 召回 project:freelancer engrams
+3. coordinator 分派前 deliberate recall → viking_search 召回 project:freelancer 相關經驗卡
 
 4. coordinator → researcher child（kanban_create，idempotency_key="t_<parent>:researcher:1"）
    - researcher 做 web research + 寫報告到 /home/eye/Downloads/
@@ -169,12 +169,12 @@ coordinator-as-worker 在 board 內派工時，三條 pattern-failure 修正（�
 1. 當下使用者指令 / 當下對話
 2. Hermes native memory（runtime/偏好/skill cache，非 canonical）
 3. Runes MD Wiki（governed long-term evidence）
-4. Plur（學得 conventions，可 decay；與 Runes 衝突時 Runes 為準，標該 engram 待手動 prune）
+4. OpenViking（索引式經驗，與 Runes 衝突時 Runes 為準，標記待手動清理）
 5. 第三方 RAG / Obsidian
 6. Web 公開來源
 ```
 
-Runes 與 Plur 衝突時 **Runes 為準**，並標該 engram 待手動 prune。
+Runes 與 OpenViking 衝突時 **Runes 為準**，並標記待手動清理。
 
 ---
 
@@ -184,7 +184,7 @@ Runes 與 Plur 衝突時 **Runes 為準**，並標該 engram 待手動 prune。
 Runes 可用 + 已批准  -> 候選下沉：forge create-flat 建 draft -> approve/reject 狀態變更
                        -> operation manifest 審計（真實寫入，非意圖）
 Runes 不可用/未同意  -> 不硬寫 wiki；回 coordinator 標「無 Runes 治理佐證」
-                       -> 請求端 profile 以 PLUR / native memory 扛責
+                       -> 請求端 profile 以 OpenViking / native memory 扛責
 ```
 
 ---
@@ -213,4 +213,4 @@ Runes 不可用/未同意  -> 不硬寫 wiki；回 coordinator 標「無 Runes �
 
 ---
 
-*本文件為 OPC-PERSONAL 完整四層治理架構單一事實來源。多 profile + kanban 分派見 `kanban-dispatch.md`；Plur 記憶層見 `plur-memory-layer.md`；Runes 審批 UX / native wrapper 見 `runes-approval-ux.md`；實測記錄見 `docs/planning/handoff.md` session 15/16。*
+*本文件為 OPC-PERSONAL 完整四層治理架構單一事實來源。多 profile + kanban 分派見 `kanban-dispatch.md`；L1 記憶層（OpenViking，2026-11-26 取代 Plur）見 `openviking-memory-layer.md`；Runes 審批 UX / native wrapper 見 `runes-approval-ux.md`；實測記錄見 `docs/planning/handoff.md` session 15/16。*
