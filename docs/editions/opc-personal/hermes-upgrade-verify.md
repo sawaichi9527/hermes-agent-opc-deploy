@@ -6,6 +6,7 @@
 - **方式**：`hermes update --yes`（git pull + 重裝 venv + 重啟 gateway），重啟 PC
 - **健康狀態**：✅ 全部通過（版本/gateway/9 profile/schema/v32/Lark/cron）
 - **可重複檢查 skill**：`hermes-upgrade-verify`（devops 分類）
+- **最新記錄**：§6 — 2026-12-06 v0.23.6 升級自檢（secretary 實測，全 PASS）
 
 ---
 
@@ -112,3 +113,49 @@ $HM cron status | head -6; $HM cron doctor | head -3     # cron 健康
 - [ ] 跑 `hermes update --check` + `--plan`（read-only）
 - [ ] 升級後用 §4 序列驗證；agent job 冒煙建議 background 觸發
 - [ ] 有任何 profile 被 park = 該 profile state.db 打不開，需排查
+
+---
+
+## 6. v0.23.6 升級自檢記錄（2026-12-06，secretary 實測，全 PASS）
+
+- **升級前**：v0.23.5（deploy repo 當時對齊 v0.23.2 docs）
+- **升級後**：**v0.23.6 · stable**（local commit `a6d60eda2aa6`，2026-12-04 22:41 checkout）
+- **自檢時間**：2026-12-06 00:26
+- **架構變動**：新增 `tools/toolsets.py` 解析層、平台移出 core 外掛化（`tools/` 322 檔、−67,313 行）；本地 compactor（127.0.0.1:1936）移除。細節見 `hermes-upgrade-v0236.md`。
+
+### 6.1 自檢結果
+
+| 項目 | 結果 |
+|---|---|
+| **版本** | v0.23.6 @ `a6d60eda2aa6`、git on-tag、tree clean（僅已知 `.bak`）、diff 空（R3 ✓） |
+| **Gateway** | active；9 profiles served / 0 parked；feishu connected（error null）✓ |
+| **Cron** | ticker 21s、doctor clean（6 active jobs）、model pins = 0（R6 ✓） |
+| **Kanban** | `max_in_progress_per_profile=1`、`dispatch_in_gateway=true`、60s ✓；janitor 乾跑 "nothing to do" ✓ |
+| **LM Studio .217** | 恰好 1 個模型載入（qwen4-35b-a3b-abliterated-ud = 現行主模型）✓；fallback 頂層 OK（→ aeon @ .215）✓ |
+| **Toolsets** | feishu 16 toolsets → 24 tools（terminal/skills_list ✓）；cli 20；telegram 17；homeassistant 1（未使用） |
+| **壓縮** | global + 6 本地 profile provider=main / timeout=300 / max_tokens=32768 / 無 threshold_tokens ✓；aeon-builder + opencode-researcher 無 max_tokens（設計如此）✓ |
+| **Schema v32** | 三表 OK ✓；secretary profile 24h tool rows = 225（最新 = 當前時刻）→ feishu 工具鏈正常 ✓ |
+
+### 6.2 與新檢查點的融合說明
+
+上表自檢項已全數融入 `post-upgrade-checklist.md`，之後每次 `hermes update` 依該清單執行即可：
+
+| 本次自檢項 | 對應清單位置 |
+|---|---|
+| feishu 工具集解析 > 0（24 tools） | §4「平台工具集解析」（`_get_platform_tools` 指令） |
+| 壓縮 provider=main / 無 threshold_tokens / timeout 300 | §4「壓縮設定」 |
+| `agent.max_tokens: 32768`（7 份本地設定） | §4「`agent.max_tokens`」 |
+| cron model pins = 0（R6） | §4「cron 釘選掃描」 |
+| fallback 頂層（aeon @ .215） | §4「`fallback_providers` 是頂層 key」 |
+| git tree clean / diff 空（R3） | §4「R3 重複行檢查」 |
+| janitor 乾跑正常 | §1「janitor 乾跑」 |
+| LM Studio 載入狀態 + 主模型抽測 | §6「驗證收尾」（`/api/v0/models` 的 `state` 欄） |
+
+### 6.3 附註（如實標注）
+
+| # | 附註 |
+|---|---|
+| ① | `compaction-metrics.jsonl` 最後一筆為 2026-11-30（舊 backend `compactor-4B(local)`）——**新壓縮路徑尚未觸發過**（觸發點 172,032 高，無 session 達過），待觀察；第一次觸發後檢查該檔 `backend` 欄位 |
+| ② | qqbot plugin 顯示 enabled，與 2026-12-05 handoff「已停用」記錄不符（handoff §2.7 記 22:42 已 `hermes plugins disable`）——狀態來源待查（`hermes plugins list`） |
+| ③ | `feishu_doc` / `feishu_drive` 不在靜態 toolset 解析結果（總數 24 相符）——外掛工具動態註冊，運行時可用，非設定缺口 |
+| ④ | cron incidents 12 個全是 9 月舊帳，無新 incident |

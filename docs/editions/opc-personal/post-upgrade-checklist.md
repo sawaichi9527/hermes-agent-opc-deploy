@@ -4,6 +4,8 @@
 > 本機對 OPC 部署做的自訂改動會被蓋掉或重置。更新後照此清單逐一檢查/重打，
 > 否則「活著但卡死」worker 的 safety net、per-profile stale timeout 等會悄悄消失。
 > 架構層可复用；host-specific 重打腳本見 hermes-workspace `docs/kanban-abandoned-reap-patch.md`。
+> **v0.23.6 起核心零本地修改**——自動歸檔等擴充已移出核心，改外部 janitor（§1）；
+> 並新增 v0.23.6+ 架構檢查點（§4：平台工具集／壓縮／cron 釘選／fallback／R3）。
 
 ## 0. 更新前先做
 - [ ] `git stash` / commit 本機未推送的自訂（config、patch 副本）。
@@ -11,14 +13,30 @@
 - [ ] 記下本次 version tag，更新後 `hermes --version` 確認落點。
 
 ## 1. Dispatcher / kanban runtime（⭐ 最關鍵）
-- [ ] **abandoned-reap 函式仍在？**
+> ⚠️ **舊檢查「abandoned-reap 核心補丁仍在？」已過時（v0.23.6 起核心零本地修改）。**
+> 自動歸檔改为外部 janitor（R2）：`~/.hermes/janitors/kanban_abandoned.py` + systemd user timer。
+> 讀 DB 唯讀（`file:...?mode=ro`）、動作走公開 CLI（`hermes kanban comment` / `hermes kanban archive`）、
+> 放在 git checkout 之外 → `hermes update` 永遠不會碰它。
+> 還原的舊核心補丁保存在 `~/.hermes/patches/local-modifications-20261205/`
+> （`context_compressor.patch`、`kanban_db_dispatch.patch`，可 `git apply` 回歸，僅需要時用）。
+- [ ] **外部 janitor 存在且可執行**（755）：
   ```bash
-  grep -c "def reap_abandoned_tasks(" \
-    /home/eye/.hermes/hermes-agent/hermes_cli/kanban_db_dispatch.py
-  # 應 = 1；=0 表示被蓋掉，照 hermes-workspace docs/kanban-abandoned-reap-patch.md §4 重打。
+  ls -l ~/.hermes/janitors/kanban_abandoned.py ~/.hermes/janitors/README.md
   ```
-- [ ] `ABANDONED_AFTER_SECONDS` 常數仍在（預設 3600）。
-- [ ] `enforce_max_runtime()` 仍在、簽名沒變。
+- [ ] **systemd timer 存在且有下次執行時間**（每 6 小時、`Persistent=true`）：
+  ```bash
+  systemctl --user list-timers kanban-abandoned.timer
+  ```
+- [ ] **janitor 乾跑**（預設乾跑，`--apply` 才動作）：
+  ```bash
+  python3 ~/.hermes/janitors/kanban_abandoned.py
+  # 應正常結束；"nothing to do" 也算正常
+  journalctl --user -u kanban-abandoned.service -n 30   # 看它的紀錄
+  ```
+- [ ] 判死條件沒被改動（全部成立才歸檔，詳 `~/.hermes/janitors/README.md`）：
+     `status IN ('blocked','unknown')` + `current_run_id IS NULL` + `claim_lock`/`worker_pid` 為空
+     + `last_heartbeat_at` 非空且超過 `--hours`（預設 24）+ 近 `--hours` 無 `task_events`/`task_comments`。
+     保護對象：「從來沒人接」的卡（無 heartbeat）與「等人核准」的卡（近期有 events/comments）。
 - [ ] dispatcher 重啟：`systemctl --user restart hermes-gateway.service`。
 - [ ] 重啟後確認 board 正常分派（建一支 short sleep researcher task 看 running=1）。
 
@@ -36,20 +54,78 @@
      應 = **900**（⚠️ **11-20 由 300 改回 900**；11-18 曾設 300，已被實測反轉——單槽後端排隊 TTFT 實測 400.8 s > 300 会误杀健康请求）。涉及：secretary、coordinator、researcher、writer、runes-holder、builder。
 - [ ] `load_config_readonly()` 依 mtime 快取、每次串流重讀 → **無需重啟**，下次請求即生效。
 
-## 4. config_defaults.py seeded defaults（若曾實作）
+## 4. v0.23.6+ 新架構檢查點（⭐ 每次升級必跑）
+> v0.23.6 新增 `tools/toolsets.py` 解析層、壓縮架構變革、核心轉為零本地修改。
+> 這些是升級後最容易靜默失效的點，細節見 `hermes-upgrade-v0236.md`。
+- [ ] **平台工具集解析（feishu > 0，最大陷阱）**：
+  ```bash
+  cd ~/.hermes/hermes-agent && .venv/bin/python -c "
+  from hermes_cli.config import load_config
+  from tools.toolsets import _get_platform_tools
+  cfg = load_config() or {}
+  for p in ('feishu', 'cli', 'telegram'):
+      print(p, '->', len(_get_platform_tools(cfg, p)), 'tools')
+  "
+  # feishu 應 > 0（2026-12-06 實測 24 tools / 16 toolsets）。
+  # = 0 表示 platform_toolsets.feishu 被重置（複合 hermes-feishu 解析为空、靜默 0 工具、
+  # 模型「只說不做」不報錯）→ 照 hermes-upgrade-v0236.md §1.3 重補 16 個 toolset
+  # （備份 *.bak-20261205-feishu-tools）。homeassistant 同缺口、未使用不補。
+  ```
+- [ ] **壓縮設定**（global + 6 本地 profile；aeon-builder / opencode-researcher 各自跟隨其主模型）：
+  ```bash
+  grep -n "threshold_tokens" ~/.hermes/config.yaml ~/.hermes/profiles/*/config.yaml   # 應為空（已移除）
+  grep -n -A3 "compression:" ~/.hermes/config.yaml | grep -E "provider|threshold"
+  ```
+  - [ ] `auxiliary.compression.provider: main`（跟隨該 profile 自己的主模型；doctor 判無法解析是已知誤報 #132536，別改 `auto`——會踩 #143315）
+  - [ ] 無 `threshold_tokens`（設了會變成「比例與此值取低者」、壓縮提早觸發）
+  - [ ] `threshold: 0.75`（<512K 視窗的 raise-only 地板；官方文件「0.50」舊敘述以程式碼為準）
+  - [ ] timeout 300
+- [ ] **`agent.max_tokens: 32768`**（Qwen4 本地 7 份設定；aeon-builder / opencode-researcher 刻意不加）：
+  ```bash
+  grep -n "max_tokens" ~/.hermes/config.yaml ~/.hermes/profiles/*/config.yaml
+  # 未設 → LM Studio 套預設 ~512–1024 → reasoning 吃光額度、content 空字串但 API 回 200
+  ```
+- [ ] **cron 釘選掃描（R6）**：換過主模型後必查——cron `--model` 釘選不會跟著換：
+  ```bash
+  grep -n '"model"' ~/.hermes/profiles/*/cron/jobs.json    # 應為空（無釘選）
+  # 有殘留 → HERMES_HOME=~/.hermes/profiles/<name> hermes cron edit <job_id> --unpin
+  ```
+- [ ] **`fallback_providers` 是頂層 key**（放 `model:` 底下完全無效）：
+  ```bash
+  hermes fallback list && hermes fallback check --live
+  # 本機 fallback 鏈 = aeon @ 192.168.23.215:1234/v1；.215 停機 = 無備援（已知風險）
+  ```
+- [ ] **R3 重複行檢查**（本地修改會被 update 的 stash/restore 疊成重複行，不報錯）：
+  ```bash
+  git -C ~/.hermes/hermes-agent status --porcelain    # 應為空（僅已知 .bak 未追蹤檔）
+  git -C ~/.hermes/hermes-agent diff                  # 特別檢查「同一行出現兩次」
+  ```
+
+## 5. config_defaults.py seeded defaults（若曾實作）
 - [ ] 若曾往 `config_defaults.py` 灌 `max_runtime_seconds` 全域預設 → `hermes update` 會蓋掉，
      需重灌或改走 per-task `--max-runtime`。
 - [ ] 核對 `config_defaults.py` 未被更新無意重置其他預設值。
 
-## 5. 驗證收尾
+## 6. 驗證收尾
+- [ ] YAML 可解析（全域 + 各 profile）：
+  ```bash
+  python3 -c "import yaml;yaml.safe_load(open('$HOME/.hermes/config.yaml'))"
+  ```
+- [ ] 逐 profile 驗證 `model.default` / `base_url` 未被誤改。
+- [ ] `hermes gateway restart` 後看 `~/.hermes/logs/gateway.log` 尾段：Feishu 連線、dispatcher 鎖、cron profile 數。
 - [ ] 跑一次真實 `secretary → coordinator → researcher/writer` 全鏈，確認分派/heartbeat 正常。
 - [ ] 故意派一支會空轉的 coordinator task，確認它在 `--max-runtime` 預算內被 kill（backstop 還活）。
 - [ ] board 上舊 abandoned 卡確認沒被重派。
+- [ ] 換過主模型後抽測：對 `.217` 發一個小 chat completion，確認 `model` 欄位正確；
+     載入狀態用 `/api/v0/models` 的 `state` 欄（`/v1/models` 看不出）。
 
-## 6. 還原（更新出問題）
+## 7. 還原（更新出問題）
 - [ ] config：從更新前備份蓋回各 `config.yaml`。
-- [ ] core patch：`cp` 對應 `.bak.<timestamp>` 蓋回，重啟 gateway。
+- [ ] core：v0.23.6 起原則上無本地修改需重打；真的需要舊補丁時 →
+     `git apply ~/.hermes/patches/local-modifications-20261205/<name>.patch` + gateway restart。
 - [ ] kanban.db：若異常，從備份還原後重啟。
+- [ ] janitor：timer 被停 → `systemctl --user enable --now kanban-abandoned.timer`。
 
 ---
 維護註記：本清單隨 OPC 部署自訂項增減而更新。每次新增一處會更新被蓋掉的自訂，就補進相對 section。
+v0.23.6（2026-12-06）：§1 過時的「abandoned-reap 核心補丁」檢查改外部 janitor；新增 §4（平台工具集解析／壓縮設定／max_tokens／cron 釘選／fallback 頂層／R3）；§6 補 YAML/gateway.log/抽測項；§7 補丁還原改走 `~/.hermes/patches/`。

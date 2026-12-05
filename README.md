@@ -1,6 +1,6 @@
 # hermes-agent-opc-deploy
 
-**適用 hermes-agent **v0.23.2**（D27：README 標 + `VERSION` 檔 + `git tag v0.23.2`；base content 承自 v0.21.x，v0.23.2 新增 kanban 併發政策）。**最近更新：2026-11-18 v0.23.2 併發限制對齊單執行緒本地後端（`kanban.max_in_progress_per_profile: 1`，見 `docs/editions/opc-personal/hermes-upgrade-v0232-concurrency.md`）。**
+**適用 hermes-agent **v0.23.6**（D27：README 標 + `VERSION` 檔 + `git tag v0.23.6`；base content 承自 v0.21.x，v0.23.2 新增 kanban 併發政策，v0.23.6 平台工具集/壓縮架構對齊）。**最近更新：2026-12-06 v0.23.6 架構同步——平台工具集靜默變空修法、壓縮架構變革、`agent.max_tokens`、R1–R6 規則（見 `docs/editions/opc-personal/hermes-upgrade-v0236.md`）。**
 
 Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer 重灌的**單一事實來源**，同時提供 GENERIC edition 供一般人參考。
 
@@ -16,7 +16,7 @@ Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer �
 4. **`docs/editions/opc-personal/session-mechanism.md`** — session 生命週期。
 5. **`scripts/`** — deploy / verify / setup 腳本（依 README 下方「OPC-PERSONAL setup 腳本」執行）。
 
-> ⚠️ 接手前先用 `git log --oneline -1` + `git describe --tags` 確認你 checkout 的 commit 與 tag。本 repo 最新 release = **v0.23.2**（kanban 併發限制 + gateway multiplex）。
+> ⚠️ 接手前先用 `git log --oneline -1` + `git describe --tags` 確認你 checkout 的 commit 與 tag。本 repo 最新 release = **v0.23.6**（平台工具集修法 + 壓縮架構對齊 + R1–R6）。
 
 ## 雙版本（D23）
 
@@ -32,13 +32,13 @@ Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer �
 || 事實判斷分工 | 簡化三層（researcher / coordinator / user） | 完整五層（D22） |
 || secret 守則 | 共用 | 共用 |
 
-版本基準：本 repo **base content** 對應 hermes-agent **v0.21.x**（M1–M8 驗證史）；**runtime 已對齊到 v0.23.2**（2026-11-16 stable，`ae2a81ccc00e`）。舊 v0.16/v0.17/v0.20.x 內容整批保留於 `archive/v0.16-v0.17/`。v0.23.2 新增 kanban 併發限制政策（`max_in_progress_per_profile: 1`），詳 `docs/editions/opc-personal/hermes-upgrade-v0232-concurrency.md`。
+版本基準：本 repo **base content** 對應 hermes-agent **v0.21.x**（M1–M8 驗證史）；**runtime 已對齊到 v0.23.6**（2026-12-04 stable，`a6d60eda2aa6`）。舊 v0.16/v0.17/v0.20.x 內容整批保留於 `archive/v0.16-v0.17/`。v0.23.2 新增 kanban 併發限制政策（`max_in_progress_per_profile: 1`），詳 `docs/editions/opc-personal/hermes-upgrade-v0232-concurrency.md`；v0.23.6 平台工具集/壓縮架構/`agent.max_tokens` 對齊，詳 `docs/editions/opc-personal/hermes-upgrade-v0236.md`。
 
 ## Repository layout
 
 ```text
 README.md
-VERSION                        # 0.23.2
+VERSION                        # 0.23.6
 docs/planning/handoff.md       # ★接手第一份：完整 session log + 進入指引 + SSH/repo 資訊
 docs/shared/                   # 共用文件（guarded-apply-contract、安全守則）
 docs/editions/{generic,opc-personal}/   # edition 專屬文件：
@@ -54,7 +54,8 @@ docs/editions/{generic,opc-personal}/   # edition 專屬文件：
   runes-governance-architecture.md  # 完整四層治理架構（多 profile + kanban + OpenViking + runes-holder）
   skill-allocation.md          # skill/plugin 分配與 inventory
   gateway-multiplex-upgrade.md # ★升級經驗 v0.21.3→v0.21.5（worker spawn bug + memory 監控）
-  hermes-upgrade-verify.md     # ★v0.22.4 升級驗證記錄 + 可重複健康檢查序列（schema v32/multiplex/cron smoke test）
+  hermes-upgrade-verify.md     # ★升級驗證記錄（v0.22.4 + v0.23.6 自檢）+ 可重複健康檢查序列（schema v32/multiplex/cron smoke test）
+  hermes-upgrade-v0236.md      # ★v0.23.6 升級記錄（平台工具集靜默變空 + 壓縮架構變革 + max_tokens + R1–R6 + LM Studio 陷阱）
   web-search-backend-local-searxng-firecrawl.md # ★本地 web 搜尋/提取後端（searXNG search + firecrawl extract）接 multiplexed gateway：frozen worker 不讀 .env、要進 os.environ（systemd set-environment）
   soul-vs-agents.md            # SOUL/AGENTS 邊界
 docs/soul-token-audit.md       # 13 份 SOUL 模板 token 用量審計（2026-08-15 refine）
@@ -80,6 +81,7 @@ config/                        # shared defaults
 ⚠️ **這是 hermes-agent source patch（git-tracked），`hermes update` 會蓋掉。** 重放方式見 `docs/editions/opc-personal/cron-ruamel-interpreter-fix.md`：`git checkout cron/scheduler.py && git apply /tmp/cron_ruamel_fix.patch` + gateway restart。Patch commit（hermes-agent 本機）= `0df6ea6e84`（未 push upstream，sawaichi9527 無 NousResearch/hermes-agent 寫入權限）。
 - **v0.23.2（2026-11-16）：kanban 併發限制對齊單執行緒本地後端**。本機 hermes-agent 由 v0.23.0 升到 v0.23.2（`ae2a81ccc00e`）。v0.23.2 預設 `kanban.max_in_progress_per_profile` = None（無 per-profile 上限）、全域 `max_in_progress` 被記憶體推導到 8，導致多 profile 併發壓垮本地 single-thread 後端（Strix Halo 395 + LM Studio + ornith-1.5-35b-a3b，llama.cpp 僅適合不併發）；實測 4 個 researcher 同時 running。v0.23.2 **無 per-assignee 粒度**（僅全域 `max_in_progress` + uniform `max_in_progress_per_profile`，`kanban_db_dispatch.py:2299`）。解法：在全域 `~/.hermes/config.yaml` 設 `kanban.max_in_progress_per_profile: 1`（**必須寫全域**——dispatcher 讀全域、不讀 secretary profile 檔；寫 profile 檔無效，已備份原檔 `config.yaml.bak-*`）。兩層架構：薄 profile（secretary/coordinator/researcher/writer/builder/runes-holder）共用本地單併發後端 → 限單併發；厚 profile（aeon-builder = DGX vLLM 遠端、opencode-researcher = opencode-go 雲端）走其他算力。重啟 gateway 實測 4 researcher → `running=1 / ready=3`（enforce 生效；board 與 worker scope 已清理）。完整診斷與驗證見 `docs/editions/opc-personal/hermes-upgrade-v0232-concurrency.md`。
 - **coordinator hung-worker — 本地解碼後端零輸出 stall（2026-11-18）**：coordinator 分派任務第 4 次卡 `running`（events 只剩 heartbeat、無產出）。SSH 讀 `.217` 的 coordinator agent.log **實測證實主因在本地解碼後端層**：17:41 發請求後 **HTTP 200 但 ~900s 零輸出**（`no chunks received`、`ttfb=-`），context 凍在 ~32,569 tokens 從未派 researcher，worker 心跳一直跳 → kanban stale（需 3600s 無心跳）漏掉它。同類於 LM Studio `token-counter-frozen` case（後端活著卻不產出）。修法：`agent.local_stream_stale_timeout` 900 → **300**，寫在**所有打到本地 ornith 後端（192.168.23.217:1234）的 6 個 profile**（secretary/coordinator/researcher/writer/runes-holder/builder）——**每個 named profile 只讀自己的 `~/.hermes/profiles/<name>/config.yaml`、不併合併全域**，故改全域無效；aeon-builder（遠端 .215）、opencode-researcher（雲端）未改。**hot-reload 無需重啟**（`load_config_readonly()` 每次串流請求重讀）。待觀察：全链若再卡應 ~5min 內由 stale 觸發；仍卡或「一直吐 chunk 不結束」再加 `agent.stream_max_lifetime`。完整見 `docs/editions/opc-personal/coordinator-hung-worker-local-stream-stall.md`。**Layer 1（2026-11-18）**：mechanism test（`probe-watchdog-stale-timeout.py`，DUT `ae2a81ccc0`）對活體 **ALL PASS ✅ / EXIT=0**——本地端點尊重設定的 stale ceiling + 正常串流不被 watchdog 誤殺；但**只證 mechanism，實際 hang 是否真被壓到 ~5min 回收仍需長期觀察**。
+- **v0.23.6（2026-12-04）：平台工具集/壓縮架構/輸出預算對齊**。本機 hermes-agent 由 v0.23.5 升到 v0.23.6（`a6d60eda2aa6`，2026-12-04 22:41 checkout；`tools/` 322 檔、−67,313 行）。**最大陷阱：平台工具集靜默變空**——新增 `tools/toolsets.py` 解析層、feishu 移出 core → `resolve_toolset('hermes-feishu')` = 空集合 → Feishu session 0 工具、模型「只說不做」且不報錯；修法：7 份設定加明確 `platform_toolsets.feishu`（16 toolsets → 解析 24 tools）。壓縮架構變革：本地 compactor（127.0.0.1:1936）移除、`auxiliary.compression.provider: main`（8 profile 統一、timeout 300、`threshold_tokens` 移除回純比例 `threshold: 0.75`、觸發點 172,032 = (262,144 − 32,768) × 0.75）。7 份本地設定加 `agent.max_tokens: 32768`（Qwen4 思考吃光輸出預算；aeon-builder / opencode-researcher 刻意不加）。`fallback_providers` 必須頂層 key（本機鏈 = aeon @ 192.168.23.215:1234）。核心零本地修改，自動歸檔改外部 janitor（`~/.hermes/janitors/kanban_abandoned.py` + systemd timer）。歸納 R1–R6 六條維護規則。2026-12-06 自檢全 PASS。完整記錄見 `docs/editions/opc-personal/hermes-upgrade-v0236.md`。
 ## OPC-PERSONAL setup 腳本（執行）
 
 ```bash
@@ -105,7 +107,7 @@ bash scripts/verify-profile-templates.sh
 ## 重灌流程（從 repo）
 
 ```text
-1. 裝 hermes v0.23.2（官方 installer）
+1. 裝 hermes v0.23.6（官方 installer）
 2. git clone sawaichi9527/hermes-agent-opc-deploy
 3. bash scripts/m0-capability-check.sh                          # 端點/套件可達性
 4. bash scripts/verify-repo-layout.sh && verify-profile-templates.sh   # 驗 repo 本身
