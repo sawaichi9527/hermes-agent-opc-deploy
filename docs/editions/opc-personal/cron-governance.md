@@ -1,5 +1,13 @@
 # cron 治理（D14 / D15 / D16 / D21，M3–M4 實測）
 
+> **2026-12-13 更新（官方邊界）**：
+> - **Cron 屬於 agent（profile）邊界**：每個 profile 自己的 `cron/jobs.json`；job 使用該 profile 的 model/credentials/delivery。官方明確 profile clone **不複製 cron**（避免同一 job 被兩個 gateway 跑兩次）。
+> - **模型解析**（每次 fire）：per-job pin → `cron.model`/`cron.model_provider` → profile 主模型（`model.default`）→ `HERMES_MODEL`/trial。
+> - **不要重複**：不要在兩個 profile 各放一份同一 job。
+> - **路由標籤**：`[cron-route: coordinator]`（預設，派 P）／`[cron-route: secretary-direct]`（只限格式/語氣/Lark 操作/唯讀監控）／`no_agent`。
+> - **模板**：`skill cron-prompt-templates`；兩段式（掃描→watchlist 命中→P2 深研）。
+> - **清理**：disabled/completed 舊 chain 追蹤 job 要刪；`cron doctor` 只掃所選 profile（`hermes -p <p>`）。
+
 **適用 hermes-agent v0.21.5+3435**。cron 入口 owner = **secretary**；雙檔 rss 種子 + governance audit cron；排程任務走同機序列（不用 A2A）。Gateway 現行架構見 `gateway-multiplex.md`（default-profile multiplexer 統一服務 9 profile，secretary 無獨立 service）。
 
 ## cron 雙檔（D14，secretary 沙盒目錄）

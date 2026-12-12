@@ -1,5 +1,8 @@
 # Kanban Board Dispatch（多 profile 分派機制）
 
+> **2026-12-13 更新**：本文的「coordinator 活 run 輪詢、`per_profile=1`、tick 60、`ornith` `:1234`」已過時。
+> 現行設計見 **[`kanban-native-gating.md`](kanban-native-gating.md)**：P/W/M、dispatch-and-exit、leaf `per_profile=2`、tick 30、Gufo 6×512K、watchdog 復原卡。以下保留歷史脈絡。
+
 **適用 hermes-agent **v0.23.2**（2026.9.24）。** 取代舊版「直接 spawn wrapper」（`/usr/local/bin/<profile> -z ...`）的任務分派做法。
 
 ## 1. 為什麼改走 board（根因）

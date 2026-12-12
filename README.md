@@ -2,6 +2,8 @@
 
 **適用 hermes-agent **v0.23.6**（D27：README 標 + `VERSION` 檔 + `git tag v0.23.6`；base content 承自 v0.21.x，v0.23.2 新增 kanban 併發政策，v0.23.6 平台工具集/壓縮架構對齊）。**最近更新：2026-12-06 v0.23.6 架構同步——平台工具集靜默變空修法、壓縮架構變革、`agent.max_tokens`、R1–R6 規則（見 `docs/editions/opc-personal/hermes-upgrade-v0236.md`）。**
 
+> 2026-12-13：新增 `kanban-native-gating.md`、`lark-boundary.md`、`strix-halo-gufo-profiles.md`；`cron-governance.md` 補官方模型解析與路由標籤。
+
 Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer 重灌的**單一事實來源**，同時提供 GENERIC edition 供一般人參考。
 
 本 repo 不定義新的 runtime / 部署框架 / queue / router / daemon / dispatcher / orchestration layer。Hermes Agent 仍是 runtime owner。

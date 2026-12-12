@@ -95,3 +95,17 @@ Firecrawl self-host `USE_DB_AUTHENTICATION=false` → 免 API key。plugins：`w
 - Web backend：還原 profile `config.yaml.bak-web` + `.env.bak-web`；或 `hermes plugins disable web-searxng web-firecrawl`。
 - rtk：`$HERMES_PY -m pip uninstall rtk-hermes` + 全域 config 移除 `rtk-rewrite`；rtk binary 還原 `rtk.bak.v0.42.4`。
 - Hermes：備份 `D:\Workspace\projects\hermes-backup\plugin-skill-session-20260816\`（含 configs/skills tar + sha256 + manifest）。
+
+
+## 2026-12-13 新增／更新 skills
+
+| Skill | 位置 | 用途 |
+|---|---|---|
+| `chain-protocol` | coordinator | dispatch-and-exit、W/M 卡、復原卡 R、升級 aeon/opencode |
+| `kanban-worker-contract` | 全域，symlink 到 worker profiles | 開工/里程碑 comment、`kanban_complete(artifacts)`、block、不得靜默退出 |
+| `cron-prompt-templates` | secretary | cron 路由標籤、coordinator 派工、watchlist 兩段式 |
+| `lark-ops-firewall` | secretary | Lark 通道分級、掃描、clarify、去敏、consent log、Dora 確認 |
+| `long-report-assembly` | coordinator / writer | 大綱→分章→組裝→QA |
+| `kanban-chain-monitoring` v2 | secretary | 只看 P/M、不碰 W、L0–L4、禁止 direct |
+| `task-routing-boundaries` v2 | secretary | direct 只 pure-qa/tone/lark-ops；卡住不自己接手 |
+| `coordinator-hung-worker` v2 | secretary | block→復原卡 R→回報，不代做 |
