@@ -1,8 +1,17 @@
 # hermes-agent-opc-deploy
 
-**適用 hermes-agent **v0.23.6**（D27：README 標 + `VERSION` 檔 + `git tag v0.23.6`；base content 承自 v0.21.x，v0.23.2 新增 kanban 併發政策，v0.23.6 平台工具集/壓縮架構對齊）。**最近更新：2026-12-06 v0.23.6 架構同步——平台工具集靜默變空修法、壓縮架構變革、`agent.max_tokens`、R1–R6 規則（見 `docs/editions/opc-personal/hermes-upgrade-v0236.md`）。**
+**現行基準：Hermes Agent v1.0.0（2026-12-13 校正）。** 本 repo 是 Freelancer 8-profile OPC 部署的藍圖與可重用修正；下方 v0.20–v0.23 的狀態段落保留為歷史，若與本節衝突，以本節為準。
 
-> 2026-12-13：新增 `kanban-native-gating.md`、`lark-boundary.md`、`strix-halo-gufo-profiles.md`；`cron-governance.md` 補官方模型解析與路由標籤。
+> ### 2026-12-13 現況（current state）
+>
+> - Hermes：v1.0.0；主模型 `gufo-35b` @ LiteLLM `:1235`；6 sessions × 524,288；`MAX_TOKENS=131072`。
+> - 8 profiles：secretary / coordinator / researcher / writer / builder / runes-holder / aeon-builder / opencode-researcher。
+> - 工作區：`/home/eye/workspace-hermes/`；deployed services `~/workspace/`；Docker `~/docker-stacks/`；final `~/Downloads/<task>/`。
+> - Kanban：P/W/M native gating；dispatch-and-exit；M gated merge；**不要** `kanban_link` 死鎖或輪詢。
+> - 併發：4 基本 slot + S5–S6 溢出；`max_in_progress=3`；leaf 2 只給 researcher/opencode；writer/builder/aeon/runes 1；tick 30。
+> - Cron：business cron 只在 secretary；job 只建 P，不自己掃描；default 只有 no-agent watchdog。
+> - 記憶：native memory（profile-local）+ OpenViking（中間 episodic，不主動 bulk populate）+ Runes（canonical，僅 runes-holder + human approval）。Runes DB `runes-memory-postgres` PG18.7:5433，embedding bge-m3 1024。
+> - `per_profile=1`、`ornith @ :1234`、Plur、K6 等是歷史；現行值見上。
 
 Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer 重灌的**單一事實來源**，同時提供 GENERIC edition 供一般人參考。
 
@@ -25,7 +34,7 @@ Hermes 原生 profile 客製化與部署指南 repo。本 repo 是 Freelancer �
 || | GENERIC（給一般人參考） | OPC-PERSONAL（本藍圖 8-profile） |
 |---|---|---|
 || 角色 | 5（secretary, coordinator, researcher, builder, writer） | 8（5 core + runes-holder + aeon-builder + opencode-researcher） |
-|| 算力預設 | 雲端（provider **placeholder**，使用者自選） | Strix Halo 本機 `ornith-1.5-35b-a3b`（aggregator）+ DGX vLLM 遠端實作（aeon-builder）+ OpenCode Go reference 顧問（provider 可抽換，見 `opencode-researcher-moa-profile.md`） |
+|| 算力預設 | 雲端（provider **placeholder**，使用者自選） | Strix Halo 本機 `gufo-35b` @ LiteLLM `:1235` + DGX vLLM 遠端實作（aeon-builder）+ OpenCode Go reference 顧問（provider 可抽換，見 `opencode-researcher-moa-profile.md`） |
 || secretary 綁定 | 不綁 Lark；`gateway setup` 多選平台 | Lark/Feishu |
 || 記憶 | 1 層（native only） | 3 層（native + OpenViking + Runes） |
 || cron 治理 | 無 | 雙檔 `rss_seeds.json`/`rss_suggestions.json` + pre_approved + governance audit cron |

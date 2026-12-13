@@ -1,12 +1,14 @@
 # OPC-PERSONAL edition
 
-本藍圖（Hermes OPC 5+2 / 8-profile）的個人 edition。適用 hermes-agent **v0.20.0**（D27）。
+本藍圖（Hermes OPC 5+2 / 8-profile）的個人 edition。**現行基準：Hermes Agent v1.0.0（2026-12-13）**；以下 v0.20.0/D3 嚴格序列、`ornith`、Plur 等段落為歷史，與現況衝突時以本節為準。
+
+> 現況：工作區 `/home/eye/workspace-hermes/`；P/W/M native gating、bounded leaf 2；`gufo-35b @ :1235`；OV 中間層 + Runes canonical；cron 只觸發。
 
 ## 角色（8 profiles）
 
 ```text
 secretary      Lark-facing 入口（D14 cron 雙檔）
-coordinator    序列路由（D3 嚴格序列、無 bypass）
+coordinator    P/W/M 路由（預設序列；independent I/O 可 leaf 2）
 researcher     查證蒐證（D22 事實判斷分工）
 writer         寫作（含 ppt-master skill，D17）
 builder        本機實作（L3 白名單硬熔斷，D18）
@@ -21,7 +23,7 @@ opencode-researcher 獨立第 8 profile，內部 MoA（D5/D5a/D5b）
 - 破壞性白名單：三級完整（L3 硬熔斷需 K6 wrapper，caveat 1）
 - cron 治理：雙檔 `rss_seeds.json`/`rss_suggestions.json` + pre_approved + governance audit cron
 - MoA / A2A：opencode-researcher 內部 MoA；A2A 留給未來 Pi 5（D6/D21）
-- 算力：Strix Halo 本機 `ornith-1.5-35b-a3b`（aggregator）+ DGX/OpenCode Go 遠端顧問
+- 算力：Strix Halo 本機 `gufo-35b` @ LiteLLM `:1235` + DGX/OpenCode Go 遠端顧問
 
 ## 目錄
 
