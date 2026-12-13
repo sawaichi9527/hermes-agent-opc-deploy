@@ -35,7 +35,7 @@ $HM kanban create "<任務 brief>" --assignee coordinator --idempotency-key "<�
 - **session-mechanism.md**：版本 v0.20.1 → v0.21.3；§2 補充入口改走 board（但 coordinator-as-worker 仍是 oneshot mode）。
 - **README.md / VERSION**：v0.20.0 → v0.21.3；layout + 狀態區新增 v0.21.3 條目。
 - **Cron 與 board 關係**（已在上一個 session 實作，此處回寫 repo）：3 個 cron job（情報推送/Forge 追蹤/繁中過濾器）是單 profile 自包含，**不走 board**。情報推送 job `91d908e7d563` prompt 加「爭用預檢」（scan 前先 `hermes kanban stats | grep running`，running>0 回 `[SILENT]` 讓後端）。情報推送 interval 已改 **every 90m**（與自動路由定時觸發 30m 節拍錯開）。
-- **話題關注清單**：`/home/eye/hermes-workspace/cron/shared/topic-watchlist.json` + `watchlist_match.py`（情報員比對 keywords，命中即深度研究並推送；未命中走既有判定）。
+- **話題關注清單**：`/home/eye/workspace-hermes/cron/shared/topic-watchlist.json` + `watchlist_match.py`（情報員比對 keywords，命中即深度研究並推送；未命中走既有判定）。
 - **繁中閘門**：現行「繁中後置過濾器」（cron job `4e1a92d56868`）只盯情報推送輸出檔，管不到互動式自動路由。改由 secretary 當唯一交付點，用 `zh_check.py` 在交付前跑繁中檢查。
 
 ### 取捨記錄（使用者已裁決）
