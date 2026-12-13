@@ -101,7 +101,7 @@ rm -rf ~/.hermes/profiles && cp -r $BK/profiles ~/.hermes/profiles
 此預檢已加入 job `91d908e7d563` prompt。它是輕量 terminal 呼叫，不消耗 kanban 配額、也不觸發 dispatcher。
 
 ### 話題關注清單比對（情報員端）
-情報員掃描到候選項目時跑 `/home/eye/workspace/daily/watchlist_match.py --file /tmp/candidates.jsonl`：
+情報員掃描到候選項目時跑 `/home/eye/hermes-workspace/cron/scripts/watchlist_match.py --file /tmp/candidates.jsonl`：
 - **命中任一 topic keywords** → 直接深度研究並推送（優先於既有判定），寫 signal 檔給 secretary 走 board。
 - **未命中** → 走既有判定（major release / breaking change / security risk / real test result / version launch，或 hn_score ≥ 300）。
 - watchlist 缺損 → 跳過比對，用既有判定（不中斷掃描）。
@@ -110,7 +110,7 @@ rm -rf ~/.hermes/profiles && cp -r $BK/profiles ~/.hermes/profiles
 
 現行「繁中後置過濾器」（cron job `4e1a92d56868`）**只盯情報推送輸出檔**，管不到互動式自動路由（researcher/writer 走 board、不同 profile、不掛 `cron-shared-rules`）。
 
-**secretary 是與使用者之間的唯一交付點**：交付任何自動路由產物給使用者**之前**，先用 `/home/eye/workspace/daily/zh_check.py <file>` 跑一次繁中檢查。FAIL → 不送出，改寫成繁中再送；PASS → 正常交付。
+**secretary 是與使用者之間的唯一交付點**：交付任何自動路由產物給使用者**之前**，先用 `/home/eye/hermes-workspace/cron/scripts/zh_check.py <file>` 跑一次繁中檢查。FAIL → 不送出，改寫成繁中再送；PASS → 正常交付。
 
 ## 9. 取捨記錄（使用者裁決）
 
