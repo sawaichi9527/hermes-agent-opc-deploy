@@ -4,11 +4,13 @@
 
 單一事實來源：本檔專注「**為什麼寫了 `.env` + config 还是不生效，真正原因與修法**」。架構細節見 `gateway-multiplex.md`；web provider 解析邏輯見下方「根因」段引用的 `get_env_value` / `load_env`。
 
+> **現行（2026-12-13）：** Firecrawl v1 API 已於 2026-12-10 停止；本文 endpoint 已更新為 `/v2`，search 結果在 `data.web`。
+
 ## TL;DR
 
 ```text
 目標： web_search   → 本機 searXNG   (127.0.0.1:8088)
-       web_extract  → 本機 Firecrawl (127.0.0.1:3002, /v1/scrape)
+       web_extract  → 本機 Firecrawl (127.0.0.1:3002, /v2/scrape)
 
 寫了這兩份還不生效：
   ~/.hermes/config.yaml : web.backend=firecrawl / search_backend=searxng / extract_backend=firecrawl
@@ -29,7 +31,7 @@
 使用者希望 hermes-agent 的網路搜尋/抓取**走本機自架服務**，不碰雲端：
 
 - **searXNG**（docker `hermes-searxng`，`127.0.0.1:8088`）：免費元搜尋，`/search?q=…&format=json` 回 JSON，**不需要 API key**。
-- **Firecrawl**（docker `firecrawl-api-1`，`0.0.0.0:3002`）：`/v1/scrape` 抓 markdown、`/v1/search` 也內接本機 searXNG。**自架 + `USE_DB_AUTHENTICATION=false` 時免 key**。
+- **Firecrawl**（docker `firecrawl-api-1`，`0.0.0.0:3002`）：`/v2/scrape` 抓 markdown、`/v2/search` 也內接本機 searXNG。**自架 + `USE_DB_AUTHENTICATION=false` 時免 key**。
 
 hermes web provider 配置語法（官方 `configuration.md`）：
 
@@ -125,11 +127,11 @@ docker logs hermes-searxng 2>&1 | grep -c 'searx.engines'   # 後（應 +N）
 
 > 備註：searXNG 的 DuckDuckGo 後端引擎會回 CAPTCHA（log 可見），但 searXNG 還跑其他 70+ 引擎，搜尋仍正常回結果。這是內部引擎問題，不是路由問題。
 
-### ③ web_extract → firecrawl `/v1/scrape` 收到請求
+### ③ web_extract → firecrawl `/v2/scrape` 收到請求
 
 ```bash
 hermes chat -q "Use web_extract on https://hermes-agent.nousresearch.com/docs/ . Reply with ONLY the first heading."
-docker logs --tail 20 firecrawl-api-1 2>&1 | grep -iE 'ScrapeURL|POST /v1'
+docker logs --tail 20 firecrawl-api-1 2>&1 | grep -iE 'ScrapeURL|POST /v2'
 # 應見：[ScrapeURL:] Scraping URL "…"; Scraping via playwright... deemed successful.
 ```
 
