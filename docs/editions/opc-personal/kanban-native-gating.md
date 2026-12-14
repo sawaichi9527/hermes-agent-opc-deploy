@@ -52,7 +52,7 @@ P（任務派發）（secretary 建，assignee=coordinator）
 
 ## 通知價值閘門
 
-P/W/R 只在 board/log；M（合併驗收）完成只喚醒 secretary 做價值判斷。有價值才發一則最終摘要；無價值只回 `[SILENT]`。`debug_chain: true` 才顯示 P/W/M/R，預設 false。
+P/W/R 只在 board/log；M（合併驗收）完成只喚醒 secretary 做價值判斷。顯示模式由 secretary 控制：`quiet`（預設，有價值才一則摘要；無價值 `[SILENT]`）、`digest`（一次任務摘要＋chain）、`trace`（一次事件時間線，TTL 到期回 quiet）。舊 alias：normal/detail/debug-live。
 
 ## 4. coordinator 的兩個 run
 
