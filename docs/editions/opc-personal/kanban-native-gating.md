@@ -50,6 +50,10 @@ P（任務派發）（secretary 建，assignee=coordinator）
 - W（工作執行）失敗由 **watchdog 建 R（故障恢復）卡**（assignee=coordinator），dispatcher 用正常卡片喚醒 coordinator。
 - 這是「系統 → 經理」，不是 profile 之間直接溝通。
 
+## 通知價值閘門
+
+P/W/R 只在 board/log；M（合併驗收）完成只喚醒 secretary 做價值判斷。有價值才發一則最終摘要；無價值只回 `[SILENT]`。`debug_chain: true` 才顯示 P/W/M/R，預設 false。
+
 ## 4. coordinator 的兩個 run
 
 ### Dispatch run（P（任務派發））

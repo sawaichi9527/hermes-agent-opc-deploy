@@ -22,7 +22,7 @@
 2. `docs/editions/opc-personal/architecture-overview.md` — 多 profile + kanban + OpenViking 架構總覽。
 3. `docs/editions/opc-personal/gateway-multiplex.md` — default multiplexer / 9 profile gateway。
 4. `docs/editions/opc-personal/session-mechanism.md` — session 生命週期。
-5. `docs/editions/opc-personal/kanban-native-gating.md` — P（任務派發）/W（工作執行）/M（合併驗收）與 gated merge。
+5. `docs/editions/opc-personal/kanban-native-gating.md` — P（任務派發）/W（工作執行）/M（合併驗收）與 gated merge；routine chain 背景、價值閘門。
 6. `docs/editions/opc-personal/lark-boundary.md` — Lark 只由 secretary 處理。
 7. `docs/planning/lessons-20261213.md` — 2026-12-13 校正的實作教訓。
 
