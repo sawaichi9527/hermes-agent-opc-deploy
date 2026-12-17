@@ -1,0 +1,35 @@
+diff --git a/plugins/web/firecrawl/provider.py b/plugins/web/firecrawl/provider.py
+index 3d214ea612..0324d1f362 100644
+--- a/plugins/web/firecrawl/provider.py
++++ b/plugins/web/firecrawl/provider.py
+@@ -113,11 +113,14 @@ class _KeylessFirecrawlClient:
+     """Minimal REST client for Firecrawl's keyless cloud mode; duck-types the SDK's
+     ``search`` / ``scrape`` and never sends an Authorization header."""
+ 
+-    def __init__(self, api_url: str = _FIRECRAWL_CLOUD_API_URL):
++    def __init__(self, api_url: str = _FIRECRAWL_CLOUD_API_URL, api_key: str = ""):
+         self.api_url = api_url.rstrip("/")
++        self.headers = {"Content-Type": "application/json"}
++        if api_key:
++            self.headers["Authorization"] = f"Bearer {api_key}"
+ 
+     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+-        response = httpx.post(f"{self.api_url}{path}", json=payload, headers={"Content-Type": "application/json"}, timeout=60.0)
++        response = httpx.post(f"{self.api_url}{path}", json=payload, headers=self.headers, timeout=60.0)
+         try:
+             response.raise_for_status()
+         except httpx.HTTPStatusError as exc:
+@@ -216,7 +219,12 @@ def _get_firecrawl_client(capability: Optional[str] = None) -> Any:
+     cached = getattr(wt, "_firecrawl_client", None)
+     if cached is not None and getattr(wt, "_firecrawl_client_config", None) == client_config:
+         return cached
+-    wt._firecrawl_client = _KeylessFirecrawlClient(api_url=kwargs["api_url"]) if client_mode == "keyless" else Firecrawl(**kwargs)
++    self_hosted = bool(kwargs.get("api_url")) and kwargs.get("api_url") != _FIRECRAWL_CLOUD_API_URL
++    wt._firecrawl_client = (
++        _KeylessFirecrawlClient(api_url=kwargs["api_url"], api_key=kwargs.get("api_key", ""))
++        if client_mode == "keyless" or self_hosted
++        else Firecrawl(**kwargs)
++    )
+     wt._firecrawl_client_config = client_config
+     return wt._firecrawl_client
+ 
