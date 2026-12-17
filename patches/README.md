@@ -6,6 +6,10 @@
 
 **Purpose:** self-hosted Firecrawl v2 compatibility. The bundled SDK sends v1-era `storeInCache` / `maxAge` keys, which v2 rejects with HTTP 400. The patch uses a minimal REST client for self-hosted `api_url` and preserves API-key auth; keyless cloud mode remains unchanged.
 
+### Smoke integration
+
+`hermes-upgrade-verify` runs this script as quick-check step 8 and as Web Stack smoke step 0. Its expected result is `already applied` or `applied`; `CONFLICT` must be reviewed before any gateway restart.
+
 ### Apply / check
 
 One-command post-update check/reapply:
