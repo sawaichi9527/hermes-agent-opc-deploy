@@ -1,6 +1,6 @@
 # OPC-PERSONAL edition
 
-Hermes OPC 8-profile 個人 edition。**現行基準：Hermes Agent v1.0.3（2026-12-13）**；本版對應 `/home/eye/workspace-hermes/` 與 P/W/M native gating。
+Hermes OPC 8-profile 個人 edition。**現行基準：Hermes Agent v1.0.7（2026-12-20 校正）**；本版對應 `/home/eye/workspace-hermes/` 與 P/W/M native gating。
 
 ## 角色（8 profiles）
 
@@ -17,9 +17,10 @@ opencode-researcher   大規模文獻 / 雲端 MoA（qwen3.8-max + glm-5.3）
 
 ## 特性
 
-- 主模型 `gufo-35b` @ LiteLLM `<LAN-IP>:1235`；6×524,288；4 基本 + 2 溢出 slot。
+- 主模型 `gufo-35b`（Qwen4-35B-A3B，多模態）@ LiteLLM `<LAN-IP>:1235`；6×524,288；4 基本 + 2 溢出 slot；`MAX_TOKENS=131072`。
 - `max_in_progress=3`；leaf 2 只給 researcher/opencode；其他 leaf 1；tick 30。
-- 記憶三層：native（profile-local）、OpenViking（中間 episodic；不主動 populate）、Runes（canonical）。
+- 記憶三層：native（profile-local）、OpenViking（8 named profiles；plugin 3.0.2；auto context + idle extraction；`max_concurrent=2`、`max_tokens=131072`；default built-in）、Runes（canonical）。
+- Qwen3-VL 2B（1935）服務與模型檔已於 2026-12-20 退役；bge-m3 保留。
 - cron：secretary 6 active + default watchdog；job 只建 P，不自己掃描。
 - 檔案：`~/workspace-hermes` 工作區、`~/workspace` deployed、`~/docker-stacks` infra、`~/Downloads/<task>` final。
 
@@ -28,6 +29,7 @@ opencode-researcher   大規模文獻 / 雲端 MoA（qwen3.8-max + glm-5.3）
 - `docs/editions/opc-personal/kanban-native-gating.md` — P/W/M、dispatch-and-exit、merge gate
 - `docs/editions/opc-personal/lark-boundary.md` — Lark 只由 secretary 處理
 - `docs/editions/opc-personal/openviking-memory-layer.md` — OV 中間層
+- `docs/editions/opc-personal/openviking-runtime-remediation-20261220.md` — 2026-12-20 bridge/MCP、idle extraction、main model、qwen 退役與 default profile 結論
 - `docs/editions/opc-personal/runes-governance-architecture.md` — Runes 治理
 - `docs/planning/lessons-20261213.md` — 本次校正的實作教訓
 - `docs/planning/handoff.md` — 歷史交接記錄

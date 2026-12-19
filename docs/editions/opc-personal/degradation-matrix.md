@@ -1,6 +1,6 @@
 # 降級矩陣（D11，M6a 實測）
 
-**適用 hermes-agent v0.20.0**。單人線性交付的失敗恢復原則：**可觀測 + 手動介入**，不建自動 failover daemon。
+**適用 hermes-agent v1.0.7**。單人線性交付的失敗恢復原則：**可觀測 + 手動介入**，不建自動 failover daemon。
 
 ## 降級矩陣（coordinator SOUL 寫死；secretary 回覆暴露風險欄）
 

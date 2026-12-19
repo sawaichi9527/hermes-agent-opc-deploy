@@ -1,6 +1,8 @@
 # OPC 通用架構：多 profile agents + kanban board dispatch + OpenViking 記憶層
 
-**適用 hermes-agent v0.23.4。** 本檔只講解「多 profile agent + kanban board 分派 + OpenViking 記憶層」這三層**通用架構**，**不含** runes-holder / hermes-runes-md-wiki 治理層。（plur 於 2026-11-26 換成 OpenViking，詳 `openviking-memory-layer.md`。
+**適用 hermes-agent v1.0.7（2026-12-20 校正）。** 本檔只講解「多 profile agent + kanban board 分派 + OpenViking 記憶層」這三層**通用架構**，**不含** runes-holder / hermes-runes-md-wiki 治理層。（plur 於 2026-11-26 換成 OpenViking，詳 `openviking-memory-layer.md`。
+
+> **2026-12-20 更新**：OV plugin 3.0.2 的 bridge/MCP 已補齊；automatic context + idle extraction 已開啟；VLM 改為 `gufo-35b`，qwen3vl-2b 退役；default profile 維持 built-in。詳 `openviking-runtime-remediation-20261220.md`。
 
 > **為什麼有這份檔？** 只想部署多 agent 協作的 forker 不需要 Runes 治理那層。本檔是自足的通用版；要加 Runes 治理見 `runes-approval-ux.md` 與 `kanban-dispatch.md` §10。
 
@@ -122,7 +124,7 @@ hermes -p <role> tools list | grep openviking
 ```
 
 ### 檢索召回 vs 主動 recall
-- **檢索召回（主要機制）**：OV 不自動 inject；coordinator 對高價值/跨領域任務在產出 handoff packet 前跑 `viking_search` 召回相關經驗卡。
+- **檢索召回**：plugin 3.0.2 的 automatic context 已恢復（2026-12-20）；coordinator 對高價值/跨領域任務前仍可跑 `viking_search` 補充。
 - **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `viking_search`，把相關的任務經驗卡帶進每個 worker 的 handoff。這是對自動檢索的**補充**，不是取代。
 
 ### Scope 紀律

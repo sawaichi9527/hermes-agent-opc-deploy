@@ -7,16 +7,16 @@
 | 項目 | 現值 |
 |---|---|
 | Hermes | v1.0.7（2026-12-19 更新；commit 364f6582025d，stable，冒煙全過） |
-| Profiles | 8：secretary、coordinator、researcher、writer、builder、runes-holder、aeon-builder、opencode-researcher |
+| Profiles | 8 個 named：secretary、coordinator、researcher、writer、builder、runes-holder、aeon-builder、opencode-researcher；default 為 built-in gateway profile |
 | 主模型 | `gufo-35b` @ LiteLLM `<LAN-IP>:1235/v1`；6 sessions × 524,288；`MAX_TOKENS=131072` |
 | 併發 | 4 基本 slot + S5–S6 溢出；`max_in_progress=3`；leaf 2 只給 researcher/opencode；writer/builder/aeon/runes 1；tick 30 |
 | 工作區 | `/home/eye/workspace-hermes/`；deployed service `~/workspace/`；Docker `~/docker-stacks/`；final `~/Downloads/<task>/` |
 | Kanban | P/W/M native gating；dispatch-and-exit；M gated merge；不輪詢、不用 `kanban_link` 死鎖 |
 | Cron | business cron 只在 secretary；job 只建 P，不自己掃描；default 只有 no-agent watchdog |
-| 記憶 | native memory（profile-local）+ OpenViking（中間 episodic，不主動 bulk populate）+ Runes（canonical，runes-holder + human approval） |
+| 記憶 | native memory（profile-local）+ OpenViking（8 named profiles；plugin 3.0.2；auto context + idle extraction；`max_concurrent=2`、`max_tokens=131072`；default built-in）+ Runes（canonical，runes-holder + human approval） |
 | Runes DB | `runes-memory-postgres`，PG 18.7 + pgvector 1.0.0，`127.0.0.1:5433`；embedding bge-m3 1024 |
-| Docker 服務 | SearXNG `2026.12.19-d32e8c0b9`；Firecrawl build 2026-12-18 / Playwright build 2026-12-15；RabbitMQ `4.4.2-management-alpine`；llama.cpp `b13499`；OpenViking `v0.5.9`（2026-12-20 更新） |
-| Skills / plugins | drawio-skill 3.5.1；ppt-master v7.3.0+22；archify 3.4.0；humanizer 5.0.0（English）+ humanizer-zh-tw；mobile connector 2.0.4（disabled）；4 個退役 official optional skill 已移除；詳見 [inventory](docs/editions/opc-personal/skill-inventory-20261220.md) |
+| Docker 服務 | SearXNG `2026.12.19-d32e8c0b9`；Firecrawl build 2026-12-18 / Playwright build 2026-12-15；RabbitMQ `4.4.2-management-alpine`；llama.cpp `b13499`；OpenViking `v0.5.9`（plugin 3.0.2，2026-12-20）；llama-embed 僅 bge-m3（Qwen3-VL 2B 於 2026-12-20 退役） |
+| Skills / plugins | drawio-skill 3.5.1；ppt-master v7.3.0+22；archify 3.4.0；humanizer 5.0.0（English）+ humanizer-zh-tw；mobile connector 2.0.4（disabled）；OpenViking Hermes plugin 3.0.2；4 個退役 official optional skill 已移除；詳見 [inventory](docs/editions/opc-personal/skill-inventory-20261220.md) |
 
 ## 接手指引
 
@@ -26,8 +26,9 @@
 4. `docs/editions/opc-personal/session-mechanism.md` — session 生命週期。
 5. `docs/editions/opc-personal/kanban-native-gating.md` — P（任務派發）/W（工作執行）/M（合併驗收）與 gated merge；routine chain 背景、價值閘門。
 6. `docs/editions/opc-personal/lark-boundary.md` — Lark 只由 secretary 處理。
-7. `docs/planning/lessons-20261213.md` — 2026-12-13 校正的實作教訓。
+7. `docs/planning/lessons-20261213.md` — 2026-12-13 起實作教訓（含 2026-12-20 OpenViking runtime）。
 8. [`docs/editions/opc-personal/skill-inventory-20261220.md`](docs/editions/opc-personal/skill-inventory-20261220.md) — skill/plugin 現況、退役元件與替代方案。
+9. [`docs/editions/opc-personal/openviking-runtime-remediation-20261220.md`](docs/editions/opc-personal/openviking-runtime-remediation-20261220.md) — OV plugin bridge/MCP、idle extraction、main model 與 qwen3vl-2b 退役、default profile 結論。
 
 ## Editions
 

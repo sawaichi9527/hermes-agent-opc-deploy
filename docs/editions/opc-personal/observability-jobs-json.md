@@ -1,6 +1,6 @@
 # jobs.json 可觀測性（G-B2/B3/B4，M4 實測）
 
-**適用 hermes-agent v0.20.0**。`~/.hermes/opc/jobs.json` 是 OPC 的任務可觀測性單一事實來源。M4 已建立並含 v4.1 欄位。
+**適用 hermes-agent v1.0.7**。`~/.hermes/opc/jobs.json` 是 OPC 的任務可觀測性單一事實來源。M4 已建立並含 v4.1 欄位。
 
 ## 路徑
 

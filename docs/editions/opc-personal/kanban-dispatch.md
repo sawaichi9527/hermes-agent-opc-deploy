@@ -122,7 +122,7 @@ rm -rf ~/.hermes/profiles && cp -r $BK/profiles ~/.hermes/profiles
 kanban board 分派只解決「誰來做、併發控制」，不直接處理「記憶」。兩層記憶堆疊在分派流程中的定位：
 
 ### OpenViking（短/中期跨角色共享記憶）
-- **檢索召回**：OV 不自動 inject；高價值任務在產出 handoff packet 前跑 `viking_search` 召回相關經驗（詳 `openviking-memory-layer.md`。
+- **檢索召回**：plugin 3.0.2 的 automatic context 已恢復（2026-12-20）；高價值任務前仍可跑 `viking_search` 補充（詳 `openviking-memory-layer.md`）。
 - **主動 recall（deliberate recall）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `viking_search --query "<任務主題>"`，把 OV 裡相關的任務經驗卡帶進每個 worker 的 handoff。這是對自動檢索的**補充**，不是取代。
 - **成本取捨**：deliberate recall 增加一次 prefill（你已接受為地端約束）。chain 已長時可只在高價值任務才主動 recall，一般任務靠自動注入即可。
 - **Scope 紀律**：新 shared learns 一律 `project:freelancer` scope；操作知識放 user 層級 resources（8 profile 可讀）。OV 無 Plur 衰減，但索引 async（寫完等幾秒）。

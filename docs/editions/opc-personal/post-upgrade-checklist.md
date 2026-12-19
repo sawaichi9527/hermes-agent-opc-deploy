@@ -149,3 +149,4 @@ v0.23.6（2026-12-06）：§1 過時的「abandoned-reap 核心補丁」檢查�
 v1.0.7（2026-12-19）：§4 補升級 draining artifact（`update_paused` 使 cron last run 失敗，非 regression，自愈）與 cron deliver 值格式檢查（合法格式 `<platform>` 或 `<platform>:<chat_id>`，doctor 舊 `last_delivery_error` 只會在有輸出的 fresh run 清除）；§6 YAML 檢查改用 hermes venv python（系統 `python3` 無 `yaml`）、補 LiteLLM key 位置（profile `.env` 變數，主 `.env` 無 `OPENAI_API_KEY`）。
 v1.0.7 後續（2026-12-20）：§4 cron deliver 補 `failure_deliver` 同步修正與 default watchdog `a323c2a3be84` 修復記錄（`platform:oc_...` → `feishu`）。
 v1.0.7 後續（2026-12-20）：§4 增 skill/plugin 檢查（`hermes skills check` / `plugins check-updates`；`unavailable` = 官方 optional 退役，非安裝故障）。
+v1.0.7 後續（2026-12-20）：OpenViking plugin 3.0.2 補 Node bridge + `mcp_servers.openviking`；`hermes memory status` 不足以證明 automatic context，需用 `mcp test`/工具/日誌；不要盲跑 `hermes memory setup`（會移除 per-profile env）；`ov.conf` 是 JSON；VLM 改 `gufo-35b`、qwen3vl-2b 退役；`max_concurrent=2`、`max_tokens=131072`。

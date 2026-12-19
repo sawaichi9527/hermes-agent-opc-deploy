@@ -1,6 +1,6 @@
 # OPC-PERSONAL 完整治理架構（四層：多 profile + kanban + OpenViking + Runes）
 
-**適用 hermes-agent v0.23.4 + hermes-runes-md-wiki v0.7.6-dev。** 記憶層於 2026-11-26 由 Plur 換成 OpenViking（詳 `openviking-memory-layer.md`）。
+**適用 hermes-agent v1.0.7 + hermes-runes-md-wiki v1.0.3。** 記憶層於 2026-11-26 由 Plur 換成 OpenViking（詳 `openviking-memory-layer.md`）。
 這是 OPC-PERSONAL 的**完整層級架構**：在通用多 profile + kanban + OpenViking 之上，疊加 runes-holder + hermes-runes-md-wiki 的長期受治理記憶層。
 
 > 只想要「多 profile + kanban + OpenViking」（不含 Runes）的 forker，見 `architecture-overview.md`。（Plur 於 2026-11-26 移除，詳 `openviking-memory-layer.md`）
@@ -55,7 +55,7 @@ dispatcher 預設 **60s tick** 唤醒 coordinator-as-worker（注入 `kanban_*` 
 | llama-embed (bge-m3 Q8) | Vulkan，port 1934 | 嵌入（本地 iGPU 加速）|
 
 ### 在分派中的應用
-- **檢索召回（現行主要機制）**：OV 不自動 inject；高價值任務在產出 handoff packet 前跑 `viking_search` 召回相關經驗（詳 `openviking-memory-layer.md`）。
+- **檢索召回**：plugin 3.0.2 的 automatic context 已恢復（2026-12-20）；`recall_scope=shared`；高價值任務前仍可跑 `viking_search` 補充（詳 `openviking-memory-layer.md`）。
 - **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `viking_search`，把 OV 裡相關的任務經驗卡帶進 worker handoff。
 - **成本取捨**：deliberate recall / 嵌入都增加一次 prefill（地端現實約束）。chain 已長時只在高價值任務主動 recall。
 

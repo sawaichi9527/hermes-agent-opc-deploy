@@ -1,6 +1,6 @@
 # Kanban Native Gating（2026-12-13）
 
-**適用**：hermes-agent v1.0.0（本機 `2e0157dd93`）＋ multi-profile OPC（secretary / coordinator / worker profiles）。
+**適用**：hermes-agent v1.0.7（本機 `364f6582025d`）＋ multi-profile OPC（secretary / coordinator / worker profiles）。
 **取代**：`kanban-dispatch.md` 的「coordinator 活 run 輪詢」段落；該文件保留歷史。
 
 ## 1. 為什麼不再輪詢

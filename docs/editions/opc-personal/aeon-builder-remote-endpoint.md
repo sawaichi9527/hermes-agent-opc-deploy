@@ -1,6 +1,6 @@
 # aeon-builder 遠端端點（D4 / D8 / D13，M6a 實測）
 
-**適用 hermes-agent v0.20.0**。OPC-PERSONAL edition 第 7 profile：遠端 DGX Spark vLLM 端點思考、本機 K6 沙盒執行工具。處理算法死鎖 / 高併發 / 複雜除錯。
+**適用 hermes-agent v1.0.7**。OPC-PERSONAL edition 第 7 profile：遠端 DGX Spark vLLM 端點思考、本機 K6 沙盒執行工具。處理算法死鎖 / 高併發 / 複雜除錯。
 
 ## 端點架構
 

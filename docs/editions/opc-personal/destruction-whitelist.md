@@ -1,6 +1,6 @@
 # 三級破壞性白名單（D18，M3 / M6a 實測）
 
-**適用 hermes-agent v0.20.0**。OPC-PERSONAL edition 對 builder / aeon-builder 終端指令的分級管制。
+**適用 hermes-agent v1.0.7**。OPC-PERSONAL edition 對 builder / aeon-builder 終端指令的分級管制。
 
 ## 三級定義
 

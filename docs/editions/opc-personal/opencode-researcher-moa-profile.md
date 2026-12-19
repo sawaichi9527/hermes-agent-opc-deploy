@@ -1,6 +1,6 @@
 # opencode-researcher MoA profile（D5 / D5a / D5b，M6b 實測）
 
-**適用 hermes-agent v0.20.0+**。OPC-PERSONAL edition 第 8 profile（獨立升格），負責**大規模文獻調研 / 多國來源**（>10 份、跨語），內部走 MoA preset，不直接執行工具。
+**適用 hermes-agent v1.0.7**。OPC-PERSONAL edition 第 8 profile（獨立升格），負責**大規模文獻調研 / 多國來源**（>10 份、跨語），內部走 MoA preset，不直接執行工具。
 
 ## 定位
 

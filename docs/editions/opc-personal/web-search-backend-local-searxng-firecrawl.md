@@ -1,6 +1,6 @@
 # 本地 web 搜尋/提取後端：searXNG + Firecrawl（multiplexed gateway 實作）
 
-**適用 hermes-agent v0.23.0+，OPC-PERSONAL 多 profile multiplexed 部署。** 記錄 2026-11-08 把 `web_search` 接到本機 searXNG、`web_extract` 接到本機 Firecrawl 的過程、踩到的坑與根因修正。
+**適用 hermes-agent v1.0.7，OPC-PERSONAL 多 profile multiplexed 部署。** 記錄 2026-11-08 把 `web_search` 接到本機 searXNG、`web_extract` 接到本機 Firecrawl 的過程、踩到的坑與根因修正。
 
 單一事實來源：本檔專注「**為什麼寫了 `.env` + config 还是不生效，真正原因與修法**」。架構細節見 `gateway-multiplex.md`；web provider 解析邏輯見下方「根因」段引用的 `get_env_value` / `load_env`。
 

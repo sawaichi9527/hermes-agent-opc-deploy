@@ -3,6 +3,7 @@
 ## firecrawl-v2-provider.patch
 
 **Base:** Hermes Agent v1.0.3 (`0d1146454c`), `plugins/web/firecrawl/provider.py`.
+**Current validation (2026-12-20):** still applied on Hermes Agent v1.0.7 (`364f6582025d`); reverse check passes.
 
 **Purpose:** self-hosted Firecrawl v2 compatibility. The bundled SDK sends v1-era `storeInCache` / `maxAge` keys, which v2 rejects with HTTP 400. The patch uses a minimal REST client for self-hosted `api_url` and preserves API-key auth; keyless cloud mode remains unchanged.
 
