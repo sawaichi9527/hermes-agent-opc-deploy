@@ -93,9 +93,10 @@
 - [ ] **升級 draining artifact（2026-12-19 實測）**：手動 `hermes update` 期間 gateway draining（`update_paused`）
      會讓排程 job 的 last run 失敗（`GatewayUnavailableError: Gateway draining: update_paused`）——**非 regression**，
      下次排程或手動 fresh run 自愈。驗證：`hermes cron runs <id>` ＋ `hermes cron doctor`。
-- [ ] **cron deliver 值格式（2026-12-19 實測）**：`deliver` 合法值是平台名稱（如 `feishu`）；`platform:oc_...` 不合法。
-     修法 `hermes cron edit <job_id> --deliver feishu`；驗證＝fresh run 顯示 `delivery=delivered`
-     （doctor 會繼續報舊錯直到 fresh run，屬 known gotcha）。
+- [ ] **cron deliver 值格式（2026-12-19 實測，2026-12-20 補 default job）**：合法格式 `<platform>`（home channel，如 `feishu`）或 `<platform>:<chat_id>`；`platform:oc_...` 不合法。
+     修法 `hermes cron edit <job_id> --deliver feishu --failure-deliver feishu`（`failure_deliver` 也要改）；驗證＝有輸出的 fresh run 顯示 `delivery=delivered`
+     （doctor 舊 `last_delivery_error` 只會在實際送達的 fresh run 清除；silent run 不會清，屬 known gotcha）。
+     default `a323c2a3be84` 已於 2026-12-20 改為 `feishu`（該 profile home channel 即原目標 chat）；待下次有輸出時驗證。
 - [ ] **`fallback_providers` 是頂層 key**（放 `model:` 底下完全無效）：
   ```bash
   hermes fallback list && hermes fallback check --live
@@ -138,4 +139,5 @@
 ---
 維護註記：本清單隨 OPC 部署自訂項增減而更新。每次新增一處會更新被蓋掉的自訂，就補進相對 section。
 v0.23.6（2026-12-06）：§1 過時的「abandoned-reap 核心補丁」檢查改外部 janitor；新增 §4（平台工具集解析／壓縮設定／max_tokens／cron 釘選／fallback 頂層／R3）；§6 補 YAML/gateway.log/抽測項；§7 補丁還原改走 `~/.hermes/patches/`。
-v1.0.7（2026-12-19）：§4 補升級 draining artifact（`update_paused` 使 cron last run 失敗，非 regression，自愈）與 cron deliver 值格式檢查（合法值 `feishu`，doctor 舊錯會留到 fresh run）；§6 YAML 檢查改用 hermes venv python（系統 `python3` 無 `yaml`）、補 LiteLLM key 位置（profile `.env` 變數，主 `.env` 無 `OPENAI_API_KEY`）。
+v1.0.7（2026-12-19）：§4 補升級 draining artifact（`update_paused` 使 cron last run 失敗，非 regression，自愈）與 cron deliver 值格式檢查（合法格式 `<platform>` 或 `<platform>:<chat_id>`，doctor 舊 `last_delivery_error` 只會在有輸出的 fresh run 清除）；§6 YAML 檢查改用 hermes venv python（系統 `python3` 無 `yaml`）、補 LiteLLM key 位置（profile `.env` 變數，主 `.env` 無 `OPENAI_API_KEY`）。
+v1.0.7 後續（2026-12-20）：§4 cron deliver 補 `failure_deliver` 同步修正與 default watchdog `a323c2a3be84` 修復記錄（`platform:oc_...` → `feishu`）。

@@ -9,12 +9,18 @@
 > - **清理**：disabled/completed 舊 chain 追蹤 job 要刪；`cron doctor` 只掃所選 profile（`hermes -p <p>`）。
 
 > **2026-12-19 更新（v1.0.7 升級冒煙＋cron 處置實測）**：
-> - **deliver 值格式**：`deliver` 合法值是平台名稱（如 `feishu`）；`deliver=platform:oc_...` 不合法。
->   修法 `hermes cron edit <job_id> --deliver feishu`；驗證＝fresh run 顯示 `delivery=delivered`。
+> - **deliver 值格式**：`deliver` 合法格式是 `<platform>`（profile home channel，如 `feishu`）或 `<platform>:<chat_id>`；`platform:oc_...` 不合法（`platform` 被當平台名）。
+>   修法 `hermes cron edit <job_id> --deliver feishu --failure-deliver feishu`；`failure_deliver` 也要一起改。
+>   驗證＝有輸出的 fresh run 顯示 `delivery=delivered`。
 >   實測：watchdog job `81910c46118d` 修復後驗證 delivered。
-> - **doctor known gotcha**：修正 deliver 後 `cron doctor` 會繼續報舊錯，直到有一次 fresh run 才消失——不要據此反推「沒修好」。
+> - **doctor known gotcha**：修正 deliver 後 `cron doctor` 會繼續報舊 `last_delivery_error`，直到下一次有輸出並實際送達的 run；silent run 不會清掉它——不要據此反推「沒修好」。
 > - **升級 draining artifact**：手動 `hermes update` 期間 gateway draining（`update_paused`）使排程 job 的 last run
 >   失敗（`GatewayUnavailableError: Gateway draining: update_paused`）——非 regression，下次排程或手動 fresh run 自愈。
+
+> **2026-12-20 更新（default profile 同類修復）**：
+> - default `kanban-report-watchdog` job `a323c2a3be84` 的 `deliver`/`failure_deliver` 原本也是 `platform:oc_...`；已改為 `feishu`。
+> - default 的 `FEISHU_HOME_CHANNEL` 就是原本目標 `oc_477...`，所以 `feishu` 等值送到同一 chat。
+> - 修正後連續 silent run（board 沒有 active card），待下次有輸出時驗證 delivered；`cron doctor` 會留舊錯到那時。
 
 **適用 hermes-agent v0.21.5+3435**。cron 入口 owner = **secretary**；雙檔 rss 種子 + governance audit cron；排程任務走同機序列（不用 A2A）。Gateway 現行架構見 `gateway-multiplex.md`（default-profile multiplexer 統一服務 9 profile，secretary 無獨立 service）。
 

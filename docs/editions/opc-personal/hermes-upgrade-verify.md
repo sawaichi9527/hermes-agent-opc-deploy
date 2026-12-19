@@ -196,12 +196,15 @@ GatewayUnavailableError: Gateway draining: update_paused
 
 ### 7.3 cron deliver 格式（本回合實際修復）
 
-`deliver=platform:oc_...` **不合法**；合法值是平台名稱 `feishu`。
+`deliver=platform:oc_...` **不合法**：`platform` 會被當成平台名稱。合法格式是 `<platform>`（該 profile 的 home channel，如 `feishu`）或 `<platform>:<chat_id>`（可再加 `:thread_id`）。
 
-- **修法**：`hermes cron edit <job_id> --deliver feishu`
-- **驗證**：fresh run 顯示 `delivery=delivered`。
-- **Known gotcha**：修正後 `cron doctor` 會繼續報舊錯誤，直到有一次 fresh run 才消失——不要據此反推「沒修好」。
-- 實測：watchdog job `81910c46118d` 已修復並驗證 delivered（2026-12-19）。
+- **修法**：`hermes cron edit <job_id> --deliver feishu --failure-deliver feishu`
+  - `deliver` 與 `failure_deliver` 都要改；只改前者會留下一樣的壞目標給失敗通知。
+- **驗證**：有輸出的 fresh run 顯示 `delivery=delivered`。
+- **Known gotcha**：修正後 `cron doctor` 會繼續報舊 `last_delivery_error`，直到下一次**有輸出並實際嘗試送達**的 run；silent run（`delivery=nothing sent`）不會清掉它——不要據此反推「沒修好」。
+- 實測：
+  - secretary watchdog job `81910c46118d`（2026-12-19）：`deliver=feishu` 後驗證 delivered。
+  - default watchdog job `a323c2a3be84`（2026-12-20）：`deliver`/`failure_deliver` 由 `platform:oc_477...` 改為 `feishu`；default 的 `FEISHU_HOME_CHANNEL` 即原本目標 chat。當下 watchdog 無 active card，fresh run 為 silent，待下次有輸出時驗證 delivered；doctor 會留舊錯到那時。
 
 ### 7.4 LiteLLM key 位置（冒煙腳本 401 陷阱）
 
