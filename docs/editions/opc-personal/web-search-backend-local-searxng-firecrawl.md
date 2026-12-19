@@ -4,7 +4,11 @@
 
 單一事實來源：本檔專注「**為什麼寫了 `.env` + config 还是不生效，真正原因與修法**」。架構細節見 `gateway-multiplex.md`；web provider 解析邏輯見下方「根因」段引用的 `get_env_value` / `load_env`。
 
-> **現行（2026-12-13）：** Firecrawl v1 API 已於 2026-12-10 停止；本文 endpoint 已更新為 `/v2`，search 結果在 `data.web`。
+> **2026-12-13 更新：** Firecrawl v1 API 已於 2026-12-10 停止；本文 endpoint 已更新為 `/v2`，search 結果在 `data.web`。
+>
+> **現行（2026-12-20）：** SearXNG `2026.12.19-d32e8c0b9`、Firecrawl API build `2026-12-18`、Playwright build `2026-12-15`、RabbitMQ `4.4.2-management-alpine`。
+> Firecrawl 容器用 `host.docker.internal`（host gateway `172.17.0.1`）呼叫 SearXNG，所以 `hermes-searxng` 需同時綁 `127.0.0.1:8088` 與 `172.17.0.1:8088`；少了後者，Firecrawl `/v2/search` 會 `ECONNREFUSED`（2026-12-20 修復）。
+> `ahmia`、`torch` 已在 `settings.yml` disabled（啟動仍會報 loading failed，屬 noise）；DuckDuckGo 的 CAPTCHA 警告是 intermittent anti-bot，2026-12-20 查詢仍回 25 筆（`google cse` 20、`duckduckgo` 5），不需處理。
 
 ## TL;DR
 
@@ -30,7 +34,7 @@
 
 使用者希望 hermes-agent 的網路搜尋/抓取**走本機自架服務**，不碰雲端：
 
-- **searXNG**（docker `hermes-searxng`，`127.0.0.1:8088`）：免費元搜尋，`/search?q=…&format=json` 回 JSON，**不需要 API key**。
+- **searXNG**（docker `hermes-searxng`，`127.0.0.1:8088`；另綁 `172.17.0.1:8088` 給 Firecrawl 容器）：免費元搜尋，`/search?q=…&format=json` 回 JSON，**不需要 API key**。
 - **Firecrawl**（docker `firecrawl-api-1`，`0.0.0.0:3002`）：`/v2/scrape` 抓 markdown、`/v2/search` 也內接本機 searXNG。**自架 + `USE_DB_AUTHENTICATION=false` 時免 key**。
 
 hermes web provider 配置語法（官方 `configuration.md`）：

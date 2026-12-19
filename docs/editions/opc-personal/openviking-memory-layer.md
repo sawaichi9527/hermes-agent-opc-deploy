@@ -1,6 +1,6 @@
 # OpenViking 記憶層（2026-11-26 取代 Plur）
 
-**適用 hermes-agent v0.23.4 + OpenViking v0.5.6**。三層記憶堆疊（native + OpenViking + Runes）的中層：跨角色共享、索引式檢索、中期 lifecycle。
+**適用 hermes-agent v0.23.4 + OpenViking v0.5.9**。三層記憶堆疊（native + OpenViking + Runes）的中層：跨角色共享、索引式檢索、中期 lifecycle。
 
 > **歷史**：本層原由 Plur 服務（`plur-hermes` pip plugin + engrams），2026-11-26 移除 Plur、改以 OpenViking 接上相同職能。Plur 歷史內容見 `plur-memory-layer.md`（RETIRED）。
 
@@ -10,7 +10,7 @@ Plur 早已「半退役」：`plur_hermes` 留在舊 python 3.11 venv、`plugins
 ## 元件
 | 元件 | 版本 / 型態 | 角色 |
 |---|---|---|
-| OpenViking | v0.5.6，非 root（uid 1000），內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933` |
+| OpenViking | v0.5.9（Hermes plugin 3.0.2），非 root（uid 1000），內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933` |
 | llama-embed (bge-m3 Q8, 1024-dim) | Vulkan，port 1934 | 嵌入（本地 iGPU gfx1151 加速）|
 | `~/bin/ov-task-note` | helper（repo `src/ov-task-note`）| user 層級寫任務經驗卡（`viking://user/hermes/resources/tasks/...`）|
 

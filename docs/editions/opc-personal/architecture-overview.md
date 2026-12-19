@@ -103,7 +103,7 @@ $HM kanban stats | grep -E "running|ready"
 ### 三層記憶堆疊的中層
 | 元件 | 版本 / 型態 | 角色 |
 |---|---|---|
-| `openviking` | v0.5.6，非 root，內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933` |
+| `openviking` | v0.5.9，非 root，內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933` |
 | llama-embed (bge-m3 Q8) | Vulkan，port 1934 | 嵌入（本地 iGPU 加速）|
 | `~/bin/ov-task-note` | helper | user 層級寫任務經驗卡（8 profile 可讀）|
 

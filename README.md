@@ -14,7 +14,8 @@
 | Kanban | P/W/M native gating；dispatch-and-exit；M gated merge；不輪詢、不用 `kanban_link` 死鎖 |
 | Cron | business cron 只在 secretary；job 只建 P，不自己掃描；default 只有 no-agent watchdog |
 | 記憶 | native memory（profile-local）+ OpenViking（中間 episodic，不主動 bulk populate）+ Runes（canonical，runes-holder + human approval） |
-| Runes DB | `runes-memory-postgres`，PG 18.7 + pgvector 0.8.7，`127.0.0.1:5433`；embedding bge-m3 1024 |
+| Runes DB | `runes-memory-postgres`，PG 18.7 + pgvector 1.0.0，`127.0.0.1:5433`；embedding bge-m3 1024 |
+| Docker 服務 | SearXNG `2026.12.19-d32e8c0b9`；Firecrawl build 2026-12-18 / Playwright build 2026-12-15；RabbitMQ `4.4.2-management-alpine`；llama.cpp `b13499`；OpenViking `v0.5.9`（2026-12-20 更新） |
 
 ## 接手指引
 

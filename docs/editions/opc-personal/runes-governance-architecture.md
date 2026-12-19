@@ -51,7 +51,7 @@ dispatcher 預設 **60s tick** 唤醒 coordinator-as-worker（注入 `kanban_*` 
 
 | 元件 | 版本 / 型態 | 角色 |
 |---|---|---|
-| `openviking` | v0.5.6，非 root（uid 1000），內嵌 VectorDB，`http://127.0.0.1:1933` | 索引式跨角色共享記憶本體 |
+| `openviking` | v0.5.9，非 root（uid 1000），內嵌 VectorDB，`http://127.0.0.1:1933` | 索引式跨角色共享記憶本體 |
 | llama-embed (bge-m3 Q8) | Vulkan，port 1934 | 嵌入（本地 iGPU 加速）|
 
 ### 在分派中的應用
