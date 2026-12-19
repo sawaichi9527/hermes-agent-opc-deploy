@@ -8,6 +8,14 @@
 > - **模板**：`skill cron-prompt-templates`；兩段式（掃描→watchlist 命中→P2 深研）。
 > - **清理**：disabled/completed 舊 chain 追蹤 job 要刪；`cron doctor` 只掃所選 profile（`hermes -p <p>`）。
 
+> **2026-12-19 更新（v1.0.7 升級冒煙＋cron 處置實測）**：
+> - **deliver 值格式**：`deliver` 合法值是平台名稱（如 `feishu`）；`deliver=platform:oc_...` 不合法。
+>   修法 `hermes cron edit <job_id> --deliver feishu`；驗證＝fresh run 顯示 `delivery=delivered`。
+>   實測：watchdog job `81910c46118d` 修復後驗證 delivered。
+> - **doctor known gotcha**：修正 deliver 後 `cron doctor` 會繼續報舊錯，直到有一次 fresh run 才消失——不要據此反推「沒修好」。
+> - **升級 draining artifact**：手動 `hermes update` 期間 gateway draining（`update_paused`）使排程 job 的 last run
+>   失敗（`GatewayUnavailableError: Gateway draining: update_paused`）——非 regression，下次排程或手動 fresh run 自愈。
+
 **適用 hermes-agent v0.21.5+3435**。cron 入口 owner = **secretary**；雙檔 rss 種子 + governance audit cron；排程任務走同機序列（不用 A2A）。Gateway 現行架構見 `gateway-multiplex.md`（default-profile multiplexer 統一服務 9 profile，secretary 無獨立 service）。
 
 ## cron 雙檔（D14，secretary 沙盒目錄）

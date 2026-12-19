@@ -1,12 +1,12 @@
 # hermes-agent-opc-deploy
 
-**現行基準：Hermes Agent v1.0.3（2026-12-13 校正）。** 本 repo 是 Freelancer 8-profile OPC 部署的藍圖、可重用修正與維運入口；它不定義新的 runtime / queue / router / daemon，Hermes Agent 仍是 runtime owner。
+**現行基準：Hermes Agent v1.0.7（2026-12-19 校正）。** 本 repo 是 Freelancer 8-profile OPC 部署的藍圖、可重用修正與維運入口；它不定義新的 runtime / queue / router / daemon，Hermes Agent 仍是 runtime owner。
 
 ## 現況（current state）
 
 | 項目 | 現值 |
 |---|---|
-| Hermes | v1.0.3（2026-12-13 更新） |
+| Hermes | v1.0.7（2026-12-19 更新；commit 364f6582025d，stable，冒煙全過） |
 | Profiles | 8：secretary、coordinator、researcher、writer、builder、runes-holder、aeon-builder、opencode-researcher |
 | 主模型 | `gufo-35b` @ LiteLLM `<LAN-IP>:1235/v1`；6 sessions × 524,288；`MAX_TOKENS=131072` |
 | 併發 | 4 基本 slot + S5–S6 溢出；`max_in_progress=3`；leaf 2 只給 researcher/opencode；writer/builder/aeon/runes 1；tick 30 |

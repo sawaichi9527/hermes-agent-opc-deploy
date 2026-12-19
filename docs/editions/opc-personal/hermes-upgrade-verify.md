@@ -6,7 +6,7 @@
 - **方式**：`hermes update --yes`（git pull + 重裝 venv + 重啟 gateway），重啟 PC
 - **健康狀態**：✅ 全部通過（版本/gateway/9 profile/schema/v32/Lark/cron）
 - **可重複檢查 skill**：`hermes-upgrade-verify`（devops 分類）
-- **最新記錄**：§6 — 2026-12-06 v0.23.6 升級自檢（secretary 實測，全 PASS）
+- **最新記錄**：§7 — 2026-12-19 v1.0.3→v1.0.7 手動升級冒煙（全 PASS）＋ cron 處置
 
 ---
 
@@ -159,3 +159,57 @@ $HM cron status | head -6; $HM cron doctor | head -3     # cron 健康
 | ② | qqbot plugin 顯示 enabled，與 2026-12-05 handoff「已停用」記錄不符（handoff §2.7 記 22:42 已 `hermes plugins disable`）——狀態來源待查（`hermes plugins list`） |
 | ③ | `feishu_doc` / `feishu_drive` 不在靜態 toolset 解析結果（總數 24 相符）——外掛工具動態註冊，運行時可用，非設定缺口 |
 | ④ | cron incidents 12 個全是 9 月舊帳，無新 incident |
+
+---
+
+## 7. v1.0.3→v1.0.7 手動升級冒煙記錄（2026-12-19，全 PASS）
+
+- **升級前 baseline**：v1.0.3（deploy repo 當時基準）
+- **升級後**：**v1.0.7 · stable**（commit `364f6582025d`）
+- **方式**：主人手動 `hermes update`；secretary 依 `hermes-upgrade-verify` skill 跑完整冒煙
+- **健康狀態**：✅ 全部通過
+
+### 7.1 冒煙結果
+
+| 項目 | 結果 |
+|---|---|
+| Gateway | 9-profile multiplex 正常 ✓ |
+| Schema | 三表（session_admissions／worker_executions／worker_receipts）✓ |
+| Feishu plugin | enabled、websocket connected ✓ |
+| LiteLLM 路由 | chat completions 實測 200 ✓ |
+| Firecrawl patch | already-applied（`hermes update` 未蓋掉）✓ |
+| SearXNG／Firecrawl | 200 ✓ |
+| web_extract | 實測通過 ✓ |
+| Skills | `skills list` 30 enabled ✓ |
+| Skill 測試層 | 128/128 全過 ✓ |
+
+### 7.2 升級 artifact：gateway draining 使排程 job last run 失敗（非 regression）
+
+手動升級期間 gateway 會 draining（`update_paused`）。此時觸發的排程 job，其 last run 會失敗：
+
+```text
+GatewayUnavailableError: Gateway draining: update_paused
+```
+
+- **非 regression**：升級完成、gateway 恢復後，下次排程或手動 fresh run 自愈。
+- **驗證方式**：`hermes cron runs <id>` 看 history ＋ `hermes cron doctor`；必要時手動 `hermes cron run <id>`，確認 success 且 `delivery=delivered`。
+
+### 7.3 cron deliver 格式（本回合實際修復）
+
+`deliver=platform:oc_...` **不合法**；合法值是平台名稱 `feishu`。
+
+- **修法**：`hermes cron edit <job_id> --deliver feishu`
+- **驗證**：fresh run 顯示 `delivery=delivered`。
+- **Known gotcha**：修正後 `cron doctor` 會繼續報舊錯誤，直到有一次 fresh run 才消失——不要據此反推「沒修好」。
+- 實測：watchdog job `81910c46118d` 已修復並驗證 delivered（2026-12-19）。
+
+### 7.4 LiteLLM key 位置（冒煙腳本 401 陷阱）
+
+- 主模型 key 存於**各 profile `.env`** 的 `HERMES_CUSTOM_192_168_23_217_1235_API_KEY`（變數名含 LiteLLM endpoint）。
+- 主 `~/.hermes/.env` **無** `OPENAI_API_KEY`。
+- 冒煙腳本讀錯檔（只讀主 `.env`）會 401；檢查 LiteLLM 路由時要讀 profile 層 `.env` 的該變數。
+
+### 7.5 工具鏈陷阱（agent 執行層）
+
+1. **Secret 遮罩摧毀 `XXX_KEY=*** 形式的腳本內容**：以 bash heredoc／echo 寫入含 `XXX_KEY=*** 的檔案時，agent 執行層的 secret 遮罩會改寫內容——`$(...)` 變成 `***`、正則 `(.*)` 被吃掉。**解法**：改用 write_file 工具或 Python（`line.split("=")` 解析），或避開 `_KEY=<value>` 命名；寫完後以 grep／diff 驗證內容未被遮罩。
+2. **系統 `python3` 無 `yaml`**：staged 系統 Python 3.14 無 `yaml` 模組；config 檢查腳本要用 hermes venv python：`/home/eye/.hermes/hermes-agent/venv/bin/python`。

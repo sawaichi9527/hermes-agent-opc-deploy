@@ -90,6 +90,12 @@
   grep -n '"model"' ~/.hermes/profiles/*/cron/jobs.json    # 應為空（無釘選）
   # 有殘留 → HERMES_HOME=~/.hermes/profiles/<name> hermes cron edit <job_id> --unpin
   ```
+- [ ] **升級 draining artifact（2026-12-19 實測）**：手動 `hermes update` 期間 gateway draining（`update_paused`）
+     會讓排程 job 的 last run 失敗（`GatewayUnavailableError: Gateway draining: update_paused`）——**非 regression**，
+     下次排程或手動 fresh run 自愈。驗證：`hermes cron runs <id>` ＋ `hermes cron doctor`。
+- [ ] **cron deliver 值格式（2026-12-19 實測）**：`deliver` 合法值是平台名稱（如 `feishu`）；`platform:oc_...` 不合法。
+     修法 `hermes cron edit <job_id> --deliver feishu`；驗證＝fresh run 顯示 `delivery=delivered`
+     （doctor 會繼續報舊錯直到 fresh run，屬 known gotcha）。
 - [ ] **`fallback_providers` 是頂層 key**（放 `model:` 底下完全無效）：
   ```bash
   hermes fallback list && hermes fallback check --live
@@ -107,10 +113,13 @@
 - [ ] 核對 `config_defaults.py` 未被更新無意重置其他預設值。
 
 ## 6. 驗證收尾
-- [ ] YAML 可解析（全域 + 各 profile）：
+- [ ] YAML 可解析（全域 + 各 profile）——**用 hermes venv python**（系統 `python3` 是 staged 3.14，無 `yaml` 模組）：
   ```bash
-  python3 -c "import yaml;yaml.safe_load(open('$HOME/.hermes/config.yaml'))"
+  /home/eye/.hermes/hermes-agent/venv/bin/python -c "import yaml;yaml.safe_load(open('$HOME/.hermes/config.yaml'))"
   ```
+- [ ] **LiteLLM key 位置（冒煙腳本 401 陷阱）**：主模型 key 存於各 profile `.env` 的
+     `HERMES_CUSTOM_192_168_23_217_1235_API_KEY`；主 `~/.hermes/.env` 無 `OPENAI_API_KEY`。
+     讀錯檔（只讀主 `.env`）會 401。
 - [ ] 逐 profile 驗證 `model.default` / `base_url` 未被誤改。
 - [ ] `hermes gateway restart` 後看 `~/.hermes/logs/gateway.log` 尾段：Feishu 連線、dispatcher 鎖、cron profile 數。
 - [ ] 跑一次真實 `secretary → coordinator → researcher/writer` 全鏈，確認分派/heartbeat 正常。
@@ -129,3 +138,4 @@
 ---
 維護註記：本清單隨 OPC 部署自訂項增減而更新。每次新增一處會更新被蓋掉的自訂，就補進相對 section。
 v0.23.6（2026-12-06）：§1 過時的「abandoned-reap 核心補丁」檢查改外部 janitor；新增 §4（平台工具集解析／壓縮設定／max_tokens／cron 釘選／fallback 頂層／R3）；§6 補 YAML/gateway.log/抽測項；§7 補丁還原改走 `~/.hermes/patches/`。
+v1.0.7（2026-12-19）：§4 補升級 draining artifact（`update_paused` 使 cron last run 失敗，非 regression，自愈）與 cron deliver 值格式檢查（合法值 `feishu`，doctor 舊錯會留到 fresh run）；§6 YAML 檢查改用 hermes venv python（系統 `python3` 無 `yaml`）、補 LiteLLM key 位置（profile `.env` 變數，主 `.env` 無 `OPENAI_API_KEY`）。
