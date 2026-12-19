@@ -1,5 +1,8 @@
 # Skill Allocation / Plugin Inventory（OPC-PERSONAL, v0.20.1 / Hermes v0.20.1）
 
+> **2026-12-20 現況快照**：本檔版本與 plugin 清單已是歷史；目前版本、退役元件與替代方案見
+> [`skill-inventory-20261220.md`](skill-inventory-20261220.md)。
+>
 > 2026-08-16 盤點與分配結果。K6（eye@192.168.23.214, hostname=Freelancer）實際同步完成。
 > Hermes v0.20.0 (2026.8.3) → **v0.20.1 (2026.8.13)**；ppt-master v4.5.0 → **v4.7.0**；rtk binary v0.42.4 → **v0.45.0**；rtk-hermes → **v1.2.3 (PyPI)**。
 

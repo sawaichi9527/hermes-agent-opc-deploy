@@ -16,6 +16,7 @@
 | 記憶 | native memory（profile-local）+ OpenViking（中間 episodic，不主動 bulk populate）+ Runes（canonical，runes-holder + human approval） |
 | Runes DB | `runes-memory-postgres`，PG 18.7 + pgvector 1.0.0，`127.0.0.1:5433`；embedding bge-m3 1024 |
 | Docker 服務 | SearXNG `2026.12.19-d32e8c0b9`；Firecrawl build 2026-12-18 / Playwright build 2026-12-15；RabbitMQ `4.4.2-management-alpine`；llama.cpp `b13499`；OpenViking `v0.5.9`（2026-12-20 更新） |
+| Skills / plugins | drawio-skill 3.5.1；ppt-master v7.3.0+22；archify 3.4.0；humanizer 5.0.0（English）+ humanizer-zh-tw；mobile connector 2.0.4（disabled）；4 個退役 official optional skill 已移除；詳見 [inventory](docs/editions/opc-personal/skill-inventory-20261220.md) |
 
 ## 接手指引
 
@@ -26,6 +27,7 @@
 5. `docs/editions/opc-personal/kanban-native-gating.md` — P（任務派發）/W（工作執行）/M（合併驗收）與 gated merge；routine chain 背景、價值閘門。
 6. `docs/editions/opc-personal/lark-boundary.md` — Lark 只由 secretary 處理。
 7. `docs/planning/lessons-20261213.md` — 2026-12-13 校正的實作教訓。
+8. [`docs/editions/opc-personal/skill-inventory-20261220.md`](docs/editions/opc-personal/skill-inventory-20261220.md) — skill/plugin 現況、退役元件與替代方案。
 
 ## Editions
 

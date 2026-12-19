@@ -108,6 +108,13 @@
   git -C ~/.hermes/hermes-agent diff                  # 特別檢查「同一行出現兩次」
   ```
 
+- [ ] **Skills / plugins（2026-12-20 新增）**：
+  ```bash
+  hermes skills check
+  hermes plugins check-updates
+  ```
+  `unavailable` = 官方 optional 來源已退役（不是本地安裝故障）；先讀官方 commit/PR，確認是否有 plugin 或 vendor trusted tap 替代，再決定移除或遷移。plugin 新 capability（如 hook）可能需 TTY 同意；同意後確認 plugin 是否仍 disabled。
+
 ## 5. config_defaults.py seeded defaults（若曾實作）
 - [ ] 若曾往 `config_defaults.py` 灌 `max_runtime_seconds` 全域預設 → `hermes update` 會蓋掉，
      需重灌或改走 per-task `--max-runtime`。
@@ -141,3 +148,4 @@
 v0.23.6（2026-12-06）：§1 過時的「abandoned-reap 核心補丁」檢查改外部 janitor；新增 §4（平台工具集解析／壓縮設定／max_tokens／cron 釘選／fallback 頂層／R3）；§6 補 YAML/gateway.log/抽測項；§7 補丁還原改走 `~/.hermes/patches/`。
 v1.0.7（2026-12-19）：§4 補升級 draining artifact（`update_paused` 使 cron last run 失敗，非 regression，自愈）與 cron deliver 值格式檢查（合法格式 `<platform>` 或 `<platform>:<chat_id>`，doctor 舊 `last_delivery_error` 只會在有輸出的 fresh run 清除）；§6 YAML 檢查改用 hermes venv python（系統 `python3` 無 `yaml`）、補 LiteLLM key 位置（profile `.env` 變數，主 `.env` 無 `OPENAI_API_KEY`）。
 v1.0.7 後續（2026-12-20）：§4 cron deliver 補 `failure_deliver` 同步修正與 default watchdog `a323c2a3be84` 修復記錄（`platform:oc_...` → `feishu`）。
+v1.0.7 後續（2026-12-20）：§4 增 skill/plugin 檢查（`hermes skills check` / `plugins check-updates`；`unavailable` = 官方 optional 退役，非安裝故障）。
