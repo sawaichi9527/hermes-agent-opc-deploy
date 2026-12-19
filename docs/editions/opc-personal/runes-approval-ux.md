@@ -1,6 +1,6 @@
 # Runes 審批 UX（#5 / P3 接線，2026-08-15）
 
-**適用 hermes-agent v1.0.7 + hermes-runes-md-wiki v1.0.3**。runes-holder 對 `hermes-runes-md-wiki` 的**所有操作一律透過 runes-shield 層提供的 native wrapper**（見下），P0 approve/reject/promote = human-only；審批採「Lark 純文字關鍵字 + SOUL 層象徵 token」；runes 不在調用拓撲軸內，只在記憶生命週期軸上（可選時下沉、缺席時 OpenViking 扛責）。
+**適用 hermes-agent v1.0.7 + hermes-runes-md-wiki v1.0.7**。runes-holder 對 `hermes-runes-md-wiki` 的**所有操作一律透過 runes-shield 層提供的 native wrapper**（見下），P0 approve/reject/promote = human-only；審批採「Lark 純文字關鍵字 + SOUL 層象徵 token」；runes 不在調用拓撲軸內，只在記憶生命週期軸上（可選時下沉、缺席時 OpenViking 扛責）。
 
 ## Native Wrapper ONLY 原則
 
