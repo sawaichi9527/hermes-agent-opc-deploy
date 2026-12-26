@@ -35,7 +35,7 @@ OV v0.6.0 移除 `POST /api/v1/search/recall`；bridge 3.0.2 仍呼叫它。brid
 
 ## 4. Rollback
 
-- image tag：`ghcr.io/volcengine/openviking:rollback-20261227`（v0.5.9）
+- old image tag `rollback-20261227` (v0.5.9) was removed in the 2026-12-27 old-image cleanup; re-pull the v0.5.9 image to roll back
 - 資料、plugin、設定備份與完整指令在 `~/.backups/openviking-v0.6.0-20261227/README.md`
 
 ## 5. 注意

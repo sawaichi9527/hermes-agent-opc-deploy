@@ -154,3 +154,4 @@ v1.1.1（2026-12-27）：Hermes v1.0.7→v1.1.1 成功（receipt success；confi
 v1.1.1 後續（2026-12-27）：第一批 update 把本地 `plugins/web/firecrawl/provider.py` patch 放入 stash（`aec57604…`）；retry 成功後**沒有自動還原**。要手動 `git stash apply` 並重啟 gateway；`web_extract` one-shot smoke 應回 Example Domain。stash 可保留至確認穩定。
 v1.1.1 後續（2026-12-27）：OV v0.6.0 + plugin/bridge 3.0.7；MCP 28→18 tools；舊 `/search/recall` 等 API 已移除。Hermes catalog 仍 pin 3.0.2，暫勿 `hermes plugins update openviking`；plugin 3.0.7 手動取自 OV v0.6.0。
 v1.1.1 後續（2026-12-27）：Docker image refresh — SearXNG `2026.12.26-34c191342`、llama.cpp `b13719`、Firecrawl API build `2026-12-22`；RabbitMQ 同版 rebuild 未套；FoundationDB 維持 7.3.81。
+2026-12-27 old-image cleanup：所有未使用的舊 image tag（pre/rollback 與舊版）已刪除；目前僅保留 10 個 active images。舊 rollback 需重新 pull；`~/backups/docker-images-20261227/images-before-cleanup.txt` 留存清單。
