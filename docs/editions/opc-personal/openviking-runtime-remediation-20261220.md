@@ -1,5 +1,7 @@
 # OpenViking runtime remediation（2026-12-20，Hermes Agent v1.0.7）
 
+> **2026-12-27 已被 v0.6.0 升級取代**；最新狀態見 [`openviking-v0.6.0-upgrade-20261227.md`](openviking-v0.6.0-upgrade-20261227.md)。本頁保留 2026-12-20 修復與 3.0.2/28 tools 歷史。
+
 **Scope:** 8 named profiles；OpenViking v0.5.9；Hermes plugin 3.0.2；VLM `gufo-35b`；default profile remains built-in.
 **Related:** [`openviking-memory-layer.md`](openviking-memory-layer.md)、[`skill-inventory-20261220.md`](skill-inventory-20261220.md)。
 

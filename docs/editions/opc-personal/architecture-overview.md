@@ -1,8 +1,10 @@
 # OPC 通用架構：多 profile agents + kanban board dispatch + OpenViking 記憶層
 
-**適用 hermes-agent v1.0.7（2026-12-20 校正）。** 本檔只講解「多 profile agent + kanban board 分派 + OpenViking 記憶層」這三層**通用架構**，**不含** runes-holder / hermes-runes-md-wiki 治理層。（plur 於 2026-11-26 換成 OpenViking，詳 `openviking-memory-layer.md`。
+**適用 hermes-agent v1.1.1（2026-12-27 校正）。** 本檔只講解「多 profile agent + kanban board 分派 + OpenViking 記憶層」這三層**通用架構**，**不含** runes-holder / hermes-runes-md-wiki 治理層。（plur 於 2026-11-26 換成 OpenViking，詳 `openviking-memory-layer.md`。
 
-> **2026-12-20 更新**：OV plugin 3.0.2 的 bridge/MCP 已補齊；automatic context + idle extraction 已開啟；VLM 改為 `gufo-35b`，qwen3vl-2b 退役；default profile 維持 built-in。詳 `openviking-runtime-remediation-20261220.md`。
+> **2026-12-20 更新**：OV plugin 3.0.2 的 bridge/MCP 已補齊；automatic context + idle extraction 已開啟；VLM 改為 `gufo-35b`，qwen3vl-2b 退役；default profile 維持 built-in。
+
+> **2026-12-27 更新**：OV **v0.6.0**、plugin/bridge **3.0.7**、MCP **18 tools**；移除 `/search/recall` 等舊 API；資料保留。詳 `openviking-v0.6.0-upgrade-20261227.md`。
 
 > **為什麼有這份檔？** 只想部署多 agent 協作的 forker 不需要 Runes 治理那層。本檔是自足的通用版；要加 Runes 治理見 `runes-approval-ux.md` 與 `kanban-dispatch.md` §10。
 
@@ -105,7 +107,7 @@ $HM kanban stats | grep -E "running|ready"
 ### 三層記憶堆疊的中層
 | 元件 | 版本 / 型態 | 角色 |
 |---|---|---|
-| `openviking` | v0.5.9，非 root，內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933` |
+| `openviking` | v0.6.0，plugin 3.0.7，非 root，內嵌 VectorDB | 索引式跨角色共享記憶本體；`http://127.0.0.1:1933`；MCP 18 tools |
 | llama-embed (bge-m3 Q8) | Vulkan，port 1934 | 嵌入（本地 iGPU 加速）|
 | `~/bin/ov-task-note` | helper | user 層級寫任務經驗卡（8 profile 可讀）|
 
@@ -124,7 +126,7 @@ hermes -p <role> tools list | grep openviking
 ```
 
 ### 檢索召回 vs 主動 recall
-- **檢索召回**：plugin 3.0.2 的 automatic context 已恢復（2026-12-20）；coordinator 對高價值/跨領域任務前仍可跑 `viking_search` 補充。
+- **檢索召回**：plugin 3.0.7 的 automatic context 已恢復；coordinator 對高價值/跨領域任務前仍可跑 `viking_search` 補充。
 - **主動 recall（deliberate recall，補充）**：coordinator 對**高價值/跨領域任務**在產出 handoff packet 前跑 `viking_search`，把相關的任務經驗卡帶進每個 worker 的 handoff。這是對自動檢索的**補充**，不是取代。
 
 ### Scope 紀律

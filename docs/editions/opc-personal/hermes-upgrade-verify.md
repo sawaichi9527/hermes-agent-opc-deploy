@@ -6,7 +6,7 @@
 - **方式**：`hermes update --yes`（git pull + 重裝 venv + 重啟 gateway），重啟 PC
 - **健康狀態**：✅ 全部通過（版本/gateway/9 profile/schema/v32/Lark/cron）
 - **可重複檢查 skill**：`hermes-upgrade-verify`（devops 分類）
-- **最新記錄**：§7 — 2026-12-19 v1.0.3→v1.0.7 手動升級冒煙（全 PASS）＋ cron 處置
+- **最新記錄**：§8 — 2026-12-27 v1.0.7→v1.1.1 升級（成功）＋ Firecrawl patch 還原、OV v0.6.0/plugin 3.0.7
 
 ---
 
@@ -216,3 +216,12 @@ GatewayUnavailableError: Gateway draining: update_paused
 
 1. **Secret 遮罩摧毀 `XXX_KEY=*** 形式的腳本內容**：以 bash heredoc／echo 寫入含 `XXX_KEY=*** 的檔案時，agent 執行層的 secret 遮罩會改寫內容——`$(...)` 變成 `***`、正則 `(.*)` 被吃掉。**解法**：改用 write_file 工具或 Python（`line.split("=")` 解析），或避開 `_KEY=<value>` 命名；寫完後以 grep／diff 驗證內容未被遮罩。
 2. **系統 `python3` 無 `yaml`**：staged 系統 Python 3.14 無 `yaml` 模組；config 檢查腳本要用 hermes venv python：`/home/eye/.hermes/hermes-agent/venv/bin/python`。
+
+## 8. v1.0.7→v1.1.1 升級記錄（2026-12-27）
+
+- **第一次嘗試**：01:16:34 開始，等待 in-flight managed run（`47362`）；gateway 暫停、本地 Firecrawl patch 被 stash；01:34:13 failed（pre/post 仍 1.0.7）。
+- **重試**：01:34:51 → 02:03:22，receipt `outcome: success`；pre `364f6582025d`（v1.0.7）→ post `4f19896848cf`（v1.1.1）；gateway restart 成功、無 failed unit；8 個 profile config v59→v61。
+- **Update 期間**：`.217` 主模型被停用讓 in-flight run 結束；`pre_update_backup` skipped（`updates.pre_update_backup=off`）；release-history tag fetch 30s timeout；Node 下載偏慢；TUI/web build 成功。
+- **更新後**：Firecrawl local patch 仍在 stash，手動 `git stash apply` 還原；重啟 gateway；`web_extract` one-shot 回 `Example Domain`。
+- **OV 0.6.0**：server v0.6.0、plugin/bridge 3.0.7、MCP 18 tools；既有資料保留；plugin catalog 仍 pin 3.0.2，暫勿執行 plugin update。詳 `openviking-v0.6.0-upgrade-20261227.md`。
+- **備註**：gateway 重啟 drain 180s（0 active agent）後才完成；Lark 於新 PID 連線。`.217` 恢復後 model chat 與 web_extract smoke 通過。

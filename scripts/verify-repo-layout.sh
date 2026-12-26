@@ -124,10 +124,10 @@ print_header "Version"
 if [ -f VERSION ]; then
   v="$(cat VERSION)"
   printf 'PASS VERSION=%s\n' "$v"
-  if [ "$v" = "1.0.7" ]; then
-    printf 'PASS VERSION matches 1.0.7\n'
+  if [ "$v" = "1.1.1" ]; then
+    printf 'PASS VERSION matches 1.1.1\n'
   else
-    printf 'FAIL VERSION is not 1.0.7\n'
+    printf 'FAIL VERSION is not 1.1.1\n'
     ISSUES=$((ISSUES + 1))
   fi
 fi

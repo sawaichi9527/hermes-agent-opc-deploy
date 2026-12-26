@@ -1,12 +1,12 @@
 # 本地 web 搜尋/提取後端：searXNG + Firecrawl（multiplexed gateway 實作）
 
-**適用 hermes-agent v1.0.7，OPC-PERSONAL 多 profile multiplexed 部署。** 記錄 2026-11-08 把 `web_search` 接到本機 searXNG、`web_extract` 接到本機 Firecrawl 的過程、踩到的坑與根因修正。
+**適用 hermes-agent v1.1.1，OPC-PERSONAL 多 profile multiplexed 部署。** 記錄 2026-11-08 把 `web_search` 接到本機 searXNG、`web_extract` 接到本機 Firecrawl 的過程、踩到的坑與根因修正。
 
 單一事實來源：本檔專注「**為什麼寫了 `.env` + config 还是不生效，真正原因與修法**」。架構細節見 `gateway-multiplex.md`；web provider 解析邏輯見下方「根因」段引用的 `get_env_value` / `load_env`。
 
 > **2026-12-13 更新：** Firecrawl v1 API 已於 2026-12-10 停止；本文 endpoint 已更新為 `/v2`，search 結果在 `data.web`。
 >
-> **現行（2026-12-20）：** SearXNG `2026.12.19-d32e8c0b9`、Firecrawl API build `2026-12-18`、Playwright build `2026-12-15`、RabbitMQ `4.4.2-management-alpine`。
+> **現行（2026-12-27）：** SearXNG `2026.12.26-34c191342`、Firecrawl API build `2026-12-22`、Playwright build `2026-12-15`、RabbitMQ `4.4.2-management-alpine`。
 > Firecrawl 容器用 `host.docker.internal`（host gateway `172.17.0.1`）呼叫 SearXNG，所以 `hermes-searxng` 需同時綁 `127.0.0.1:8088` 與 `172.17.0.1:8088`；少了後者，Firecrawl `/v2/search` 會 `ECONNREFUSED`（2026-12-20 修復）。
 > `ahmia`、`torch` 已在 `settings.yml` disabled（啟動仍會報 loading failed，屬 noise）；DuckDuckGo 的 CAPTCHA 警告是 intermittent anti-bot，2026-12-20 查詢仍回 25 筆（`google cse` 20、`duckduckgo` 5），不需處理。
 

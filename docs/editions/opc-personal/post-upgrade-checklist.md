@@ -150,3 +150,7 @@ v1.0.7（2026-12-19）：§4 補升級 draining artifact（`update_paused` 使 c
 v1.0.7 後續（2026-12-20）：§4 cron deliver 補 `failure_deliver` 同步修正與 default watchdog `a323c2a3be84` 修復記錄（`platform:oc_...` → `feishu`）。
 v1.0.7 後續（2026-12-20）：§4 增 skill/plugin 檢查（`hermes skills check` / `plugins check-updates`；`unavailable` = 官方 optional 退役，非安裝故障）。
 v1.0.7 後續（2026-12-20）：OpenViking plugin 3.0.2 補 Node bridge + `mcp_servers.openviking`；`hermes memory status` 不足以證明 automatic context，需用 `mcp test`/工具/日誌；不要盲跑 `hermes memory setup`（會移除 per-profile env）；`ov.conf` 是 JSON；VLM 改 `gufo-35b`、qwen3vl-2b 退役；`max_concurrent=2`、`max_tokens=131072`。
+v1.1.1（2026-12-27）：Hermes v1.0.7→v1.1.1 成功（receipt success；config v59→v61；8 profiles）。第一次 01:16 嘗試 failed（等待 in-flight managed run）；retry 01:34→02:03；`.217` 停機影響舊 run。`pre_update_backup` skipped（updates.pre_update_backup=off）；release-history tag fetch 30s timeout；Node 下載慢。更新後 gateway drain 180s 才重啟，屬 restart 行為。
+v1.1.1 後續（2026-12-27）：第一批 update 把本地 `plugins/web/firecrawl/provider.py` patch 放入 stash（`aec57604…`）；retry 成功後**沒有自動還原**。要手動 `git stash apply` 並重啟 gateway；`web_extract` one-shot smoke 應回 Example Domain。stash 可保留至確認穩定。
+v1.1.1 後續（2026-12-27）：OV v0.6.0 + plugin/bridge 3.0.7；MCP 28→18 tools；舊 `/search/recall` 等 API 已移除。Hermes catalog 仍 pin 3.0.2，暫勿 `hermes plugins update openviking`；plugin 3.0.7 手動取自 OV v0.6.0。
+v1.1.1 後續（2026-12-27）：Docker image refresh — SearXNG `2026.12.26-34c191342`、llama.cpp `b13719`、Firecrawl API build `2026-12-22`；RabbitMQ 同版 rebuild 未套；FoundationDB 維持 7.3.81。
