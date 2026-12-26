@@ -31,7 +31,7 @@ OV v0.6.0 移除 `POST /api/v1/search/recall`；bridge 3.0.2 仍呼叫它。brid
 - `search/search`（context）與 `search/find` → HTTP 200；可檢索既有 runtime card
 - 8/8 named profiles：plugin/bridge 3.0.7、provider `available`、MCP 18 tools
 - gateway restart 後 Lark 連線；`.217` 恢復後 model chat、`web_extract` one-shot 通過
-- session commit 可接受；測試內容（Example Domain）extraction 0，無 parse failure
+- session commit 可接受；Example Domain 測試 session extraction 0，無 parse failure；`.217` 恢復後 substantive one-shot commit 產生 **2 memory writes**
 
 ## 4. Rollback
 
