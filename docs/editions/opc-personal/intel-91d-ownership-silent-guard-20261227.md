@@ -1,7 +1,7 @@
 # 91d M/M2 ownership 校正與 owner-facing silent guard（2026-12-27 晚間）
 
-**範圍：** job `91d908e7d563` 的 M/M2 流程；不改 M wake 路由（採 A 方案：主 secretary 處理）。  
-**狀態：** gateway patch 已寫入並通過 36 項 silence 測試；live 生效需重啟 gateway。  
+**範圍：** job `91d908e7d563` 的 M/M2 流程；不改 M wake 路由（採 A 方案：主 secretary 處理）。
+**狀態：** gateway patch 已寫入、36 項 silence 測試通過、gateway 已於 20:28 重啟；19:56 chain 已完成並由主 secretary 正確 intake。
 **相關：** [`intel-91d-ftw-digest-disposal-20261227.md`](intel-91d-ftw-digest-disposal-20261227.md)
 
 ## 1. 為什麼要校正
@@ -63,8 +63,21 @@ Hermes 已有 `is_autonomous_silence_response()` 寬鬆判斷（允許 marker �
 - `91d` cron prompt：只保留第一段派掃描；P body 加 handoff；M/M2 handler 不再置於 cron prompt。
 - 19:56 M `t_41b1763a`：已補 intake handoff 與嚴格 `[SILENT]`。
 
-## 5. 尚未完成
+## 5. 19:56 live 驗證
 
-- Gateway 重啟以載入 silent guard（需避開 active worker；本次 19:56 W 仍在跑）。
+- W `t_ed5801d2` 20:16 完成；M `t_41b1763a` 20:23 完成。
+- M wake 進新主 session `20261227_185534_2eec5240`；主 secretary 跑 `intel_store.py intake`：2 候選（MIT floral、SHA-512 collision）皆非 watchlist → Disposal；Disposal 177 → 179。
+- 主 secretary 最終 response 為 **精確 `[SILENT]`**，gateway 20:27:55 記錄 `Suppressing intentional silence marker`；owner chat 未收到內部摘要。
+- Gateway 20:28:13 重啟，PID 2845021；20:29:07 Lark 重新連線；cron scheduler 5 active jobs；silent guard 從此生效。
+
+## 6. 額外修正
+
+- **Intake body_snippet**：19:56 驗證時發現候選 schema 用 `why`／`summary`，但 `watchlist_match` 只讀 `body_snippet`；若只在內文命中會漏判。已修 `intel_store.intake`：缺少 `body_snippet` 時以 `body`／`why`／`summary` 補上；FTW 匹配也納入 `why`。temp test：title 無關鍵字、why 有 `secretbodykw` → `new_digest=1`。
+- **info-scan-triage 退役**：舊 28KB triage skill 仍會被 M wake 載入（含 fallback queue 舊流程）；已備份並改寫為 `intel-91d-flow` redirect。91d job README 同步改為 3h／新流程。
+- `hermes-agent-opc-deploy/patches/silent-guard-internal-wake-20261227.patch` 與 `apply-local-patches.sh` 已同步；`hermes update` 後可重套。
+
+## 7. 尚未完成
+
 - FTW 完整 live 驗證（仍有待第一個真實 FTW 命中）。
 - `digest_push` / `auto_retention` 失敗監控（見先前的 P1 清單）。
+- `info-scan-triage` 舊內容保留在備份；若需要可搬去 archive。
