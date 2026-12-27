@@ -82,13 +82,13 @@ Hermes 已有 `is_autonomous_silence_response()` 寬鬆判斷（允許 marker �
   - 同一 FTW 只保留一個 active hit；`hit`/`researching` 期間第二個匹配 signal 記為 `ftw_existing` + `additional_signals`，不另建 P2。
   - `sweep` 現在也讓 `hit`/`researching` 在 `expires_at` 後到期；`fulfill` 若 FTW 已到期／取消，會沿用既有 `ftw:<id>` Disposal 並回 `already_disposed`，不會讓晚到的 M2 失敗。
   - Temp 測試：2 個匹配 candidate → `ftw_hit=1, ftw_existing=1`、hits 長度 1；過期 sweep → `ftw_expired=1`；過期後 fulfill → `already_disposed=true`。
-- **Probe 邊界**：`url:` 與裸 `https://...` 都能正確 probe；RSS 加入 `_fresh` 過濾（含 RFC 822 `pubDate` 解析），避免舊文章觸發 FTW。`probe_url` 仍無 HTTP 日期可驗（頁面無 published 時只做內容比對），列為殘餘風險。
+- **Probe 邊界**：`url:` 與裸 `https://...` 都能正確 probe；RSS 加入 `_fresh` 過濾（含 RFC 822 `pubDate` 解析），避免舊文章觸發 FTW。`probe_url` 現在也會用 HTTP `Last-Modified` 做 freshness；若伺服器完全不給日期，只剩內容比對，列為殘餘風險。
 - **失敗監控**：`Digest Push` (`c0873d88e5f1`)、`Auto retention` (`d45d114d1753`)、`cron-watchdog` (`81910c46118d`) 的 `failure_deliver` 已設為 `feishu`；前者失敗時會由 cron 失敗通知送出，不再只靜默。
 - `hermes-workspace/src/{intel_store,fast_track_watch,fast_track_probe}.py` 已同步 live 版本。
 
 ## 8. 尚未完成
 
 - FTW 完整 live 驗證（仍有待第一個真實 FTW 命中）。
-- `probe_url` 無日期欄位時的首次誤命中風險（RSS／HF／GitHub 已有 freshness）。
+- `probe_url` 在伺服器不提供 `Last-Modified` 時仍有首次誤命中風險（RSS／HF／GitHub 已有 freshness）。
 - `watchlist_match` 載入失敗仍會靜默 fallback 成非 watchlist；可再加健康告警。
 - `info-scan-triage` 舊內容保留在備份；若需要可搬去 archive。
