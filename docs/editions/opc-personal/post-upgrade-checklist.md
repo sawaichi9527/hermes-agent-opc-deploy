@@ -156,3 +156,4 @@ v1.1.1 後續（2026-12-27）：OV v0.6.0 + plugin/bridge 3.0.7；MCP 28→18 to
 v1.1.1 後續（2026-12-27）：Docker image refresh — SearXNG `2026.12.26-34c191342`、llama.cpp `b13719`、Firecrawl API build `2026-12-22`；RabbitMQ 同版 rebuild 未套；FoundationDB 維持 7.3.81。
 2026-12-27 old-image cleanup：所有未使用的舊 image tag（pre/rollback 與舊版）已刪除；目前僅保留 10 個 active images。舊 rollback 需重新 pull；`~/backups/docker-images-20261227/images-before-cleanup.txt` 留存清單。
 2026-12-27 晚間：91d M/M2 owner 校正為主 secretary；M wake 是 internal notification。Gateway silent guard patch（internal notification 套用寬鬆 `[SILENT]`）已加入 `patches/`；hermes update 後用 `patches/apply-local-patches.sh` 檢查/重套並重啟 gateway。
+2026-12-27 晚間（監控）：`Digest Push` c0873d88e5f1、`Auto retention` d45d114d1753、`cron-watchdog` 81910c46118d 的 `failure_deliver` 已設為 `feishu`，失敗不再只靜默；`91d` 由 watchdog 覆蓋。
