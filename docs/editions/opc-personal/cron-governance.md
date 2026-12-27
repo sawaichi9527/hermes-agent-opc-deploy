@@ -8,6 +8,7 @@
 > - **M/M2 owner 校正（2026-12-27 晚間）**：M/M2 wake 進主 secretary；91d cron 只建 P 派掃描；FTW immediate 由主 secretary 交付。詳 [`intel-91d-ownership-silent-guard-20261227.md`](intel-91d-ownership-silent-guard-20261227.md)。
 > - **Silent guard**：gateway 對 internal notification / kanban wake 套用寬鬆 `[SILENT]`；舊繁中後置過濾器仍退役，不復活。
 > - **失敗／掛起監控（2026-12-27 晚間）**：`Digest Push` c0873d88e5f1、`Auto retention` d45d114d1753 的 `failure_deliver=feishu`；`81910c46118d` 改名 `cron-health-watchdog`（`cron_health_watchdog.py`，30m），監控 91d／Digest Push／Auto retention 的狀態、stale execution、逾期排程與 watchlist/intel JSON；watchdog 本身 `failure_deliver=feishu`。
+> - **FTW live 驗證（2026-12-27 21:34）**：CNN lead article one-shot target 經 91d → probe → intake → P2 → M2 → fulfill 全鏈完成，owner 即時收到報告；FTW list 清空，Disposal 180。
 > - 細節與 live 驗證：[`intel-91d-ftw-digest-disposal-20261227.md`](intel-91d-ftw-digest-disposal-20261227.md)。**不要套用到其他 cron job**，除非主人特別指定。
 >
 > **2026-12-13 更新（官方邊界）**：

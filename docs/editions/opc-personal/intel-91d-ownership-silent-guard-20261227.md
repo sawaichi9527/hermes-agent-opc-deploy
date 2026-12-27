@@ -96,9 +96,19 @@ Hermes 已有 `is_autonomous_silence_response()` 寬鬆判斷（允許 marker �
 - **Upgrade smoke 提醒**：`hermes-upgrade-verify` skill、`post-upgrade-checklist.md` §0b、`patches/README.md` 都已加入「每次 update 必重打 Firecrawl + silent guard patch、check stash、smoke、restart gateway」。
 - `cron-governance` 的 job 名稱與監控說明同步為 `cron-health-watchdog`。
 
-## 9. 尚未完成
+## 9. FTW live 驗證結果（2026-12-27 21:34，完成）
 
-- FTW live 走完整條：20:58 91d → W scan → M intake → P2 → M2 immediate；目前進行中，待完成。
+- FTW target：`ftw-20261227-lame-duck-time-for-the-boomers`（CNN 2026-12-27 politics lead article `https://edition.cnn.com/2026/12/27/politics/trump-biden-clinton-baby-boomer-presidents-vis`；owner 20:54 建立、one-shot、notify=immediate）。
+- 20:58 手動觸發 91d → P `t_f3c047aa`；W `t_4e5737e4` 跑 `fast_track_probe.py` 命中（ftw-20261227-2058.jsonl，1 行）；M `t_580fdbd2` 21:14 完成。
+- 主 secretary 21:14 intake：`ftw_hit=1`；21:16 建 P2 `t_160a3eb1`，`mark-researching`；P2 該 turn 為精確 `[SILENT]`，gateway 抑制，owner 未收到內部摘要。
+- W2 `t_55935b08` 21:28 完成報告 `/home/eye/Downloads/ftw-lame-duck-boomers/report.md`；M2 `t_0445a838` 21:33 完成（29/29 PASS）。
+- 主 secretary 21:34 `fast_track_watch.py fulfill` → Disposal `dp-20261227-fbbd2d0b`（`ftw_fulfilled`）；FTW list 清空；**21:34:56 owner chat 收到 FTW 即時報告**（1200 chars，含完整 chain footer；Feishu `Sending response` 已確認）。
+- 結果：FTW add → 91d probe → intake `ftw_hit` → P2 → 深研 → M2 → fulfill → owner immediate 全鏈 live 驗證通過。Disposal 179 → 180；FTW 0。
+- 備註：CNN `rss.cnn.com` 目前回 2023 舊資料，因此使用 CNN homepage 當下的 lead politics article URL；FTW URL probe 以 `Last-Modified` + alias 命中。
+
+## 10. 尚未完成
+
+- FTW 下一次 live 目標由主人再指定（本次 one-shot 已 fulfill）。
 - `digest_push` 下一次 07:00 才會測到新的多則分段路徑（目前 active 0）。
 - `info-scan-triage` 舊內容保留在備份；若需要可搬去 archive。
 - `probe_url` 在伺服器完全不提供 `Last-Modified` 時仍有首次誤命中風險（RSS／HF／GitHub 已有 freshness）。
