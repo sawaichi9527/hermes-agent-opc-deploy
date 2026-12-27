@@ -8,11 +8,11 @@
 |---|---|
 | Hermes | v1.1.1（2026-12-27 更新；commit 4f19896848cf，stable） |
 | Profiles | 8 個 named：secretary、coordinator、researcher、writer、builder、runes-holder、aeon-builder、opencode-researcher；default 為 built-in gateway profile |
-| 主模型 | `gufo-35b` @ LiteLLM `<LAN-IP>:1235/v1`；6 sessions × 524,288；`MAX_TOKENS=131072` |
+| 主模型 | `gufo-35b` @ LiteLLM `<LAN-IP>:1235/v1`；6 sessions × 524,288；上游 `max_output=131072`（Hermes v1.1.1 不送 client output cap；legacy `agent.max_tokens` 已移除） |
 | 併發 | 4 基本 slot + S5–S6 溢出；`max_in_progress=3`；leaf 2 只給 researcher/opencode；writer/builder/aeon/runes 1；tick 30 |
 | 工作區 | `/home/eye/workspace-hermes/`；deployed service `~/workspace/`；Docker `~/docker-stacks/`；final `~/Downloads/<task>/` |
 | Kanban | P/W/M native gating；dispatch-and-exit；M gated merge；不輪詢、不用 `kanban_link` 死鎖 |
-| Cron | business cron 只在 secretary；job 只建 P，不自己掃描；default 只有 no-agent watchdog |
+| Cron | business cron 只在 secretary；91d 每 3h 只建 P，M 完成後由 intake 分流 FTW／Digest／Disposal；secretary active 5（91d、watchdog、max_tokens、Digest Push、3d retention）+ default watchdog |
 | 記憶 | native memory（profile-local）+ OpenViking（8 named profiles；OV v0.6.0；plugin/bridge 3.0.7；18 MCP tools；`max_concurrent=2`、`max_tokens=131072`；default built-in）+ Runes（canonical，runes-holder + human approval） |
 | Runes DB | `runes-memory-postgres`，PG 18.7 + pgvector 1.0.0，`127.0.0.1:5433`；embedding bge-m3 1024 |
 | Docker 服務 | SearXNG `2026.12.26-34c191342`；Firecrawl build 2026-12-22 / Playwright build 2026-12-15；RabbitMQ `4.4.2-management-alpine`；llama.cpp `b13719`；OpenViking `v0.6.0`（plugin 3.0.7，2026-12-27）；llama-embed 僅 bge-m3（Qwen3-VL 2B 於 2026-12-20 退役） |
@@ -30,6 +30,7 @@
 8. [`docs/editions/opc-personal/skill-inventory-20261220.md`](docs/editions/opc-personal/skill-inventory-20261220.md) — skill/plugin 現況、退役元件與替代方案。
 9. [`docs/editions/opc-personal/openviking-runtime-remediation-20261220.md`](docs/editions/opc-personal/openviking-runtime-remediation-20261220.md) — 2026-12-20 OV 修復、main model 與 qwen3vl-2b 退役、default profile 結論（historical）。
 10. [`docs/editions/opc-personal/openviking-v0.6.0-upgrade-20261227.md`](docs/editions/opc-personal/openviking-v0.6.0-upgrade-20261227.md) — 2026-12-27 OV v0.6.0、plugin/bridge 3.0.7、18 tools、breaking changes 與 rollback。
+11. [`docs/editions/opc-personal/intel-91d-ftw-digest-disposal-20261227.md`](docs/editions/opc-personal/intel-91d-ftw-digest-disposal-20261227.md) — 2026-12-27 91d 情報新流程：FTW／Digest／Disposal、07:00/19:00 push、3 天 TTL、舊 filter／fallback 退役。
 
 ## Editions
 
@@ -39,7 +40,7 @@
 | 算力 | 雲端 provider placeholder | Strix Halo 本機 `gufo-35b` @ LiteLLM :1235 + DGX aeon + OpenCode Go reference |
 | secretary | 不綁 Lark | Lark/Feishu |
 | 記憶 | native only | native + OpenViking + Runes |
-| Cron | 無 / 簡化 | secretary 6 active + default watchdog；只觸發不掃描 |
+| Cron | 無 / 簡化 | secretary 5 active + default watchdog；91d 新情報流程（FTW／Digest／Disposal） |
 | 破壞性白名單 | L1/L2 簡化 | 三級完整，builder approvals deny |
 
 ## Repository layout

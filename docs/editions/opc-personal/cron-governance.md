@@ -1,5 +1,12 @@
 # cron 治理（D14 / D15 / D16 / D21，M3–M4 實測）
 
+> **2026-12-27 更新（91d 情報新流程；只套用 91d）**：
+> - `91d908e7d563` 改 **every 3h**；原「掃描→watchlist 命中→立即 P2」改為 **M 完成後 `intel_store.py intake`**：FTW 即時、watchlist 進 Digest、其餘 Disposal。
+> - 新增 no-agent jobs：`c0873d88e5f1` Digest Push (91d) `0 7,19 * * *`（全部 active，不設 5 條上限）；`d45d114d1753` Auto investigation expiry (3d) `0 4 * * *`。
+> - 退役並 pause：`4e1a92d56868` 繁中後置過濾器、`f1d2e3a4b5c6` Fallback Digest Queue；`pushed_items`／`auto_routing_pending`／fallback queue 退役（fallback 173 條轉 Disposal metadata）。
+> - 保留：`81910c46118d` watchdog 30m、`c0921a907465` max_tokens 每日 09:00。`agent.max_tokens` legacy 設定已移除；gufo-35b 上游 max_output=131072。
+> - 細節與 live 驗證：[`intel-91d-ftw-digest-disposal-20261227.md`](intel-91d-ftw-digest-disposal-20261227.md)。**不要套用到其他 cron job**，除非主人特別指定。
+>
 > **2026-12-13 更新（官方邊界）**：
 > - **Cron 屬於 agent（profile）邊界**：每個 profile 自己的 `cron/jobs.json`；job 使用該 profile 的 model/credentials/delivery。官方明確 profile clone **不複製 cron**（避免同一 job 被兩個 gateway 跑兩次）。
 > - **模型解析**（每次 fire）：per-job pin → `cron.model`/`cron.model_provider` → profile 主模型（`model.default`）→ `HERMES_MODEL`/trial。
