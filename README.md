@@ -30,6 +30,7 @@
 8. [`docs/editions/opc-personal/skill-inventory-20261220.md`](docs/editions/opc-personal/skill-inventory-20261220.md) — skill/plugin 現況、退役元件與替代方案。
 9. [`docs/editions/opc-personal/openviking-runtime-remediation-20261220.md`](docs/editions/opc-personal/openviking-runtime-remediation-20261220.md) — 2026-12-20 OV 修復、main model 與 qwen3vl-2b 退役、default profile 結論（historical）。
 10. [`docs/editions/opc-personal/openviking-v0.6.0-upgrade-20261227.md`](docs/editions/opc-personal/openviking-v0.6.0-upgrade-20261227.md) — 2026-12-27 OV v0.6.0、plugin/bridge 3.0.7、18 tools、breaking changes 與 rollback。
+11. [`docs/editions/opc-personal/intel-91d-ownership-silent-guard-20261227.md`](docs/editions/opc-personal/intel-91d-ownership-silent-guard-20261227.md) — 91d M/M2 由主 secretary 處理、FTW immediate、gateway silent guard 與 19:56 handoff。
 11. [`docs/editions/opc-personal/intel-91d-ftw-digest-disposal-20261227.md`](docs/editions/opc-personal/intel-91d-ftw-digest-disposal-20261227.md)（[HTML 版](docs/editions/opc-personal/intel-91d-ftw-digest-disposal-20261227.html)）— 2026-12-27 91d 情報新流程：FTW／Digest／Disposal、07:00/19:00 push、3 天 TTL、舊 filter／fallback 退役。
 
 ## Editions

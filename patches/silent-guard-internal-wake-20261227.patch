@@ -1,0 +1,167 @@
+diff --git a/gateway/reply_delivery.py b/gateway/reply_delivery.py
+index 9946bc3cb5..7adb899932 100644
+--- a/gateway/reply_delivery.py
++++ b/gateway/reply_delivery.py
+@@ -55,13 +55,18 @@ async def settle_queued_local_reply(runner, context, result, text, original, can
+ 
+ def local_silence_verdict(result: dict, kind, expected, *, candidate: bool | None = None) -> bool:
+     """A settled verdict is immutable; only successful eligible turns can become silent."""
+-    from gateway.response_filters import is_intentional_silence_agent_result, silence_allowed
++    from gateway.response_filters import (
++        is_intentional_silence_agent_result, is_machinery_display_kind, silence_allowed,
++    )
+     if type(result.get('silenced')) is bool:
+         return result['silenced']
+     eligible = silence_allowed(kind, expected) if candidate is None else candidate
+     return (eligible
+             and not any(result.get(key) for key in ('failed', 'partial', 'interrupted', 'error'))
+-            and is_intentional_silence_agent_result(result, result.get('final_response') or ''))
++            and is_intentional_silence_agent_result(
++                result, result.get('final_response') or '',
++                machinery=is_machinery_display_kind(kind),
++            ))
+ 
+ 
+ def settle_managed_reply(store, result: dict, automation_kind: str | None, *, session_id: str) -> str:
+diff --git a/gateway/response_filters.py b/gateway/response_filters.py
+index c6e195224e..42458ea159 100644
+--- a/gateway/response_filters.py
++++ b/gateway/response_filters.py
+@@ -299,7 +299,8 @@ def is_autonomous_silence_response(response: Any) -> bool:
+     )
+ 
+ 
+-def is_intentional_silence_agent_result(agent_result: dict | None, response: Any) -> bool:
++def is_intentional_silence_agent_result(agent_result: dict | None, response: Any, *,
++                                        machinery: bool = False) -> bool:
+     """Silence markers suppress delivery only for successful agent turns.
+ 
+     The loop's quiet exit on a runtime-notification turn (``notification_no_reply``:
+@@ -307,11 +308,19 @@ def is_intentional_silence_agent_result(agent_result: dict | None, response: Any
+     intentional silence too, and only ever with no text to deliver;
+     ``silence_allowed`` still gates it by turn kind at the delivery seam, so a human
+     turn that somehow carried the reason gets a visible fallback instead of a drop.
++
++    ``machinery`` is for internal notification turns (kanban wakes, completion
++    notices). Models reliably close those with a private handoff note plus a
++    ``[SILENT]`` marker on its own line; the loose autonomous-lane rule suppresses
++    the whole turn instead of delivering the private note. Human turns keep the
++    exact-only rule so prose that merely mentions a marker still reaches the chat.
+     """
+     if not (isinstance(agent_result, dict) and not agent_result.get("failed")):
+         return False
+     if is_intentional_silence_response(response):
+         return True
++    if machinery and is_autonomous_silence_response(response):
++        return True
+     return agent_result.get("turn_exit_reason") == NOTIFICATION_NO_REPLY_EXIT and not (
+         isinstance(response, str) and response.strip()
+     )
+diff --git a/gateway/run_turn.py b/gateway/run_turn.py
+index 574d16588f..2b56f9974e 100644
+--- a/gateway/run_turn.py
++++ b/gateway/run_turn.py
+@@ -1495,7 +1495,9 @@ class GatewayTurnMixin(GatewayBackgroundMixin, GatewayTurnPrepareMixin, GatewayT
+         )
+         # Same silence predicate as the normal path, else this branch leaks the literal marker.
+         _silent = False
+-        if self._is_intentional_silence(_delivery_result, first_response):
++        _silence_kind = _delivery_result.get(
++            "queued_terminal_display_kind", turn_ctx.persist_user_display_kind)
++        if self._is_intentional_silence(_delivery_result, first_response, _silence_kind):
+             _silent = self._silence_allowed_for_source(
+                 turn_ctx.source, turn_ctx.persist_user_display_kind, turn_ctx.reply_expected, _delivery_result)
+             if _silent:
+diff --git a/gateway/run_turn_persistence.py b/gateway/run_turn_persistence.py
+index 4790fb77ee..8e1156d614 100644
+--- a/gateway/run_turn_persistence.py
++++ b/gateway/run_turn_persistence.py
+@@ -57,10 +57,14 @@ def _acp_launch(runner, source) -> bool:
+ 
+ class GatewayTurnPersistenceMixin:
+     @staticmethod
+-    def _is_intentional_silence(agent_result, response) -> bool:
++    def _is_intentional_silence(agent_result, response, display_kind=None) -> bool:
+         try:
+-            from gateway.response_filters import is_intentional_silence_agent_result
+-            return is_intentional_silence_agent_result(agent_result, response)
++            from gateway.response_filters import (
++                is_intentional_silence_agent_result, is_machinery_display_kind,
++            )
++            return is_intentional_silence_agent_result(
++                agent_result, response, machinery=is_machinery_display_kind(display_kind),
++            )
+         except Exception:
+             return False
+ 
+@@ -118,7 +122,10 @@ class GatewayTurnPersistenceMixin:
+         # and would be delivered verbatim (peer agents would ingest it as a completed turn).
+         if _is_gateway_hidden_reasoning_incomplete_turn(agent_result):
+             response = ""
+-        _intentional_silence = self._is_intentional_silence(agent_result, response)
++        _intentional_silence = self._is_intentional_silence(
++            agent_result, response,
++            agent_result.get("queued_terminal_display_kind", persist_user_display_kind),
++        )
+         if source.platform == Platform.LOCAL and type(agent_result.get('silenced')) is bool:
+             _intentional_silence = agent_result['silenced']
+         # A queued (/queue) chain's TERMINAL turn owns the silence verdict, not the event that
+diff --git a/tests/gateway/test_gateway_silence_tokens.py b/tests/gateway/test_gateway_silence_tokens.py
+index 1e96639ee9..c0eedac941 100644
+--- a/tests/gateway/test_gateway_silence_tokens.py
++++ b/tests/gateway/test_gateway_silence_tokens.py
+@@ -162,6 +162,54 @@ async def test_internal_silence_token_suppresses_delivery_but_preserves_transcri
+     assert [msg["role"] for msg in appended if msg.get("role") in {"user", "assistant"}] == ["user", "assistant"]
+ 
+ 
++@pytest.mark.asyncio
++async def test_internal_wake_private_note_plus_silent_marker_suppresses_delivery(monkeypatch, tmp_path):
++    """A kanban/internal wake that closes its private handoff note with [SILENT] must not leak it."""
++    runner = _runner(monkeypatch, tmp_path)
++    private = "內部處置摘要：chain P t_x → W t_y → M t_z。\n\n[SILENT]"
++    runner._run_agent = AsyncMock(return_value={
++        "final_response": private,
++        "messages": [
++            {"role": "user", "content": "side chatter"},
++            {"role": "assistant", "content": private},
++        ],
++        "tools": [],
++        "history_offset": 0,
++        "last_prompt_tokens": 0,
++        "api_calls": 1,
++        "failed": False,
++    })
++
++    response = await runner._handle_message_with_agent(
++        _event(internal=True), _source(), "agent:main:telegram:group:-1001:12345", 1
++    )
++
++    assert response == ""
++    appended = [call.args[1] for call in runner.session_store.append_to_transcript.call_args_list]
++    assert {"role": "assistant", "content": private}.items() <= appended[-1].items()
++
++
++@pytest.mark.asyncio
++async def test_human_reply_with_trailing_silent_marker_keeps_the_answer(monkeypatch, tmp_path):
++    """The loose internal-wake rule must not swallow an actual human-facing reply."""
++    runner = _runner(monkeypatch, tmp_path)
++    runner._run_agent = AsyncMock(return_value={
++        "final_response": "這是給主人的答案。\n\n[SILENT]",
++        "messages": [{"role": "assistant", "content": "這是給主人的答案。\n\n[SILENT]"}],
++        "tools": [],
++        "history_offset": 0,
++        "last_prompt_tokens": 0,
++        "api_calls": 1,
++        "failed": False,
++    })
++
++    response = await runner._handle_message_with_agent(
++        _event(), _source(), "agent:main:telegram:group:-1001:12345", 1
++    )
++
++    assert response.strip() == "這是給主人的答案。"
++
++
+ @pytest.mark.asyncio
+ async def test_scheduled_heartbeat_silence_suppresses_delivery(monkeypatch, tmp_path):
+     """A poller-stamped heartbeat turn may end on a bare marker (#113031); the event stays

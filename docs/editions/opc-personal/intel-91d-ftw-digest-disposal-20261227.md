@@ -2,6 +2,9 @@
 
 **日期：** 2026-12-27（Asia/Taipei）  
 **狀態：** 已上線；2026-12-27 17:40–19:00 首次 live 驗證通過  
+
+
+> **2026-12-27 晚間所有權校正**：M/M2 完成 wake 進的是**主 secretary**（internal notification），不是 91d cron；91d cron 只負責每 3h 建 P 派掃描。M/M2 handler（intake／P2／FTW immediate／Digest attach）由主 secretary 處理。Gateway 已加 owner-facing silent guard（internal notification 套用寬鬆 `[SILENT]`）。詳見 [`intel-91d-ownership-silent-guard-20261227.md`](intel-91d-ownership-silent-guard-20261227.md)；本文 §5、§9、§11 的「91d M handler」描述以校正後為準。
 **範圍：** 只搭配 secretary profile 的 job `91d908e7d563`「定向情報推送」。其他 cron job 除非主人特別指定，預設不混用本機制。
 
 ---

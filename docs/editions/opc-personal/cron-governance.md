@@ -5,6 +5,8 @@
 > - 新增 no-agent jobs：`c0873d88e5f1` Digest Push (91d) `0 7,19 * * *`（全部 active，不設 5 條上限）；`d45d114d1753` Auto investigation expiry (3d) `0 4 * * *`。
 > - 退役並 pause：`4e1a92d56868` 繁中後置過濾器、`f1d2e3a4b5c6` Fallback Digest Queue；`pushed_items`／`auto_routing_pending`／fallback queue 退役（fallback 173 條轉 Disposal metadata）。
 > - 保留：`81910c46118d` watchdog 30m、`c0921a907465` max_tokens 每日 09:00。`agent.max_tokens` legacy 設定已移除；gufo-35b 上游 max_output=131072。
+> - **M/M2 owner 校正（2026-12-27 晚間）**：M/M2 wake 進主 secretary；91d cron 只建 P 派掃描；FTW immediate 由主 secretary 交付。詳 [`intel-91d-ownership-silent-guard-20261227.md`](intel-91d-ownership-silent-guard-20261227.md)。
+> - **Silent guard**：gateway 對 internal notification / kanban wake 套用寬鬆 `[SILENT]`；舊繁中後置過濾器仍退役，不復活。
 > - 細節與 live 驗證：[`intel-91d-ftw-digest-disposal-20261227.md`](intel-91d-ftw-digest-disposal-20261227.md)。**不要套用到其他 cron job**，除非主人特別指定。
 >
 > **2026-12-13 更新（官方邊界）**：
@@ -12,7 +14,7 @@
 > - **模型解析**（每次 fire）：per-job pin → `cron.model`/`cron.model_provider` → profile 主模型（`model.default`）→ `HERMES_MODEL`/trial。
 > - **不要重複**：不要在兩個 profile 各放一份同一 job。
 > - **路由標籤**：`[cron-route: coordinator]`（預設，派 P）／`[cron-route: secretary-direct]`（只限格式/語氣/Lark 操作/唯讀監控）／`no_agent`。
-> - **模板**：`skill cron-prompt-templates`；兩段式（掃描→watchlist 命中→P2 深研）。
+> - **模板**：`skill cron-prompt-templates`；91d Template D（cron 只掃描派 P；M/M2 由主 secretary 處理）。
 > - **清理**：disabled/completed 舊 chain 追蹤 job 要刪；`cron doctor` 只掃所選 profile（`hermes -p <p>`）。
 
 > **2026-12-19 更新（v1.0.7 升級冒煙＋cron 處置實測）**：
@@ -29,7 +31,7 @@
 > - default 的 `FEISHU_HOME_CHANNEL` 就是原本目標 `oc_477...`，所以 `feishu` 等值送到同一 chat。
 > - 修正後連續 silent run（board 沒有 active card），待下次有輸出時驗證 delivered；`cron doctor` 會留舊錯到那時。
 
-**適用 hermes-agent v0.21.5+3435**。cron 入口 owner = **secretary**；雙檔 rss 種子 + governance audit cron；排程任務走同機序列（不用 A2A）。Gateway 現行架構見 `gateway-multiplex.md`（default-profile multiplexer 統一服務 9 profile，secretary 無獨立 service）。
+**適用 hermes-agent v1.1.1（2026-12-27 校正）**。cron 入口 owner = **secretary**；雙檔 rss 種子 + governance audit cron；排程任務走同機序列（不用 A2A）。Gateway 現行架構見 `gateway-multiplex.md`（default-profile multiplexer 統一服務 9 profile，secretary 無獨立 service）。
 
 ## cron 雙檔（D14，secretary 沙盒目錄）
 
@@ -50,7 +52,7 @@ cron(owner=secretary) -> secretary 組 brief -> coordinator -> 同機序列 rese
 ```
 
 - **不用 A2A**（同機；跨機才用，見 a2a-expansion-pi5）。
-- 每小時 RSS 情報 cron + governance audit cron。
+- 現行：91d 情報掃描 every 3h + 07/19 Digest push + 04:00 auto retention；M/M2 由主 secretary 處理。
 
 ## pre_approved tag（D15）
 

@@ -53,3 +53,24 @@ The pre-patch backup is also retained at:
 ```text
 /home/eye/.hermes/backups/local-web-20261213/firecrawl-provider.py
 ```
+
+## silent-guard-internal-wake-20261227.patch
+
+**Base:** Hermes Agent v1.1.1 (`4f19896848cf`), `gateway/response_filters.py`, `gateway/run_turn_persistence.py`, `gateway/run_turn.py`, `gateway/reply_delivery.py`, and the silence test.
+**Purpose:** owner-facing silent guard for internal notification / kanban-wake turns. M/M2 wakes reach the main secretary as `internal_notification`; a private handoff note ending with `[SILENT]` must suppress delivery (the loose autonomous-lane rule), while human turns keep exact-only silence.
+
+**Apply / check (after `hermes update`):**
+
+```bash
+/home/eye/workspace-hermes/repo-projects/github/hermes-agent-opc-deploy/patches/apply-local-patches.sh
+```
+
+`apply-local-patches.sh` now checks both `firecrawl-v2-provider.patch` and `silent-guard-internal-wake-20261227.patch`. A matching upstream change can cause CONFLICT; review before forcing. Restart the gateway to load the guard.
+
+**Validation:** `tests/gateway/test_gateway_silence_tokens.py`, `test_response_filters.py`, `test_completion_silence_verdict.py` → 36 passed. Backup / raw diff: `~/.backups/hermes-silent-guard-20261227/`.
+
+**Rollback:**
+
+```bash
+git -C /home/eye/.hermes/hermes-agent checkout -- gateway/response_filters.py gateway/run_turn_persistence.py gateway/run_turn.py gateway/reply_delivery.py tests/gateway/test_gateway_silence_tokens.py
+```

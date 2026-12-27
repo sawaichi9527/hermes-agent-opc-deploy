@@ -2,17 +2,26 @@
 # Check/reapply local Hermes patches after `hermes update`.
 set -euo pipefail
 REPO="${HERMES_AGENT_REPO:-/home/eye/.hermes/hermes-agent}"
-PATCH="${1:-/home/eye/workspace-hermes/repo-projects/github/hermes-agent-opc-deploy/patches/firecrawl-v2-provider.patch}"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PATCHES=(
+  "$DIR/firecrawl-v2-provider.patch"
+  "$DIR/silent-guard-internal-wake-20261227.patch"
+)
+if [ "$#" -gt 0 ]; then
+  PATCHES=("$@")
+fi
 cd "$REPO"
-
-if git apply --reverse --check "$PATCH" 2>/dev/null; then
-    echo "firecrawl-v2-provider: already applied"
-    exit 0
-fi
-if git apply --check "$PATCH" 2>/dev/null; then
+status=0
+for PATCH in "${PATCHES[@]}"; do
+  name="$(basename "$PATCH" .patch)"
+  if git apply --reverse --check "$PATCH" 2>/dev/null; then
+    echo "$name: already applied"
+  elif git apply --check "$PATCH" 2>/dev/null; then
     git apply "$PATCH"
-    echo "firecrawl-v2-provider: applied (restart gateway to load)"
-    exit 0
-fi
-echo "firecrawl-v2-provider: CONFLICT — upstream changed; review patch before applying" >&2
-exit 2
+    echo "$name: applied (restart gateway to load)"
+  else
+    echo "$name: CONFLICT — upstream changed; review patch before applying" >&2
+    status=2
+  fi
+done
+exit "$status"
