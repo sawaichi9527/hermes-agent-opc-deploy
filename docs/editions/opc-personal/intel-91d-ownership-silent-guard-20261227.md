@@ -110,5 +110,5 @@ Hermes 已有 `is_autonomous_silence_response()` 寬鬆判斷（允許 marker �
 
 - FTW 下一次 live 目標由主人再指定（本次 one-shot 已 fulfill）。
 - `digest_push` 下一次 07:00 才會測到新的多則分段路徑（目前 active 0）。
-- `info-scan-triage` 舊內容保留在備份；若需要可搬去 archive。
+- `info-scan-triage` 舊內容已搬到 `~/.backups/archive/info-scan-triage-20261227/`；預計 2027-01-26 後刪除。
 - `probe_url` 在伺服器完全不提供 `Last-Modified` 時仍有首次誤命中風險（RSS／HF／GitHub 已有 freshness）。
