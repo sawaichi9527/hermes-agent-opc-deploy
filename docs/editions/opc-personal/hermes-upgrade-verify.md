@@ -7,6 +7,7 @@
 - **健康狀態**：✅ 全部通過（版本/gateway/9 profile/schema/v32/Lark/cron）
 - **可重複檢查 skill**：`hermes-upgrade-verify`（devops 分類）
 - **最新記錄**：§8 — 2026-12-27 v1.0.7→v1.1.1 升級（成功）＋ Firecrawl patch 還原、OV v0.6.0/plugin 3.0.7
+- **每次 update 必重打本地 patch**：`firecrawl-v2-provider.patch`、`silent-guard-internal-wake-20261227.patch`（`patches/apply-local-patches.sh`；smoke 見 `post-upgrade-checklist.md` §0b）。
 
 ---
 

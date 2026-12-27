@@ -1,5 +1,12 @@
 # Local Hermes patches
 
+> **每次 `hermes update` 後必做**：執行 `apply-local-patches.sh`，確認以下兩個 patch 都是 `already applied` 或 `applied`；不要 force apply `CONFLICT`。若 update 曾失敗／重試，先查 `git stash list`（patch 可能留在 stash）。Patch 後需重啟 gateway 才生效。
+>
+> 1. `firecrawl-v2-provider.patch` — 自架 Firecrawl v2 provider；smoke：`web_extract` 回 Example Domain。
+> 2. `silent-guard-internal-wake-20261227.patch` — internal notification / kanban wake 的 owner-facing `[SILENT]` guard；smoke：三檔 gateway silence tests（36 passed baseline）。
+>
+> 完整升級檢查見 `docs/editions/opc-personal/post-upgrade-checklist.md` §0b 與 `hermes-upgrade-verify` skill。
+
 ## firecrawl-v2-provider.patch
 
 **Base:** Hermes Agent v1.0.3 (`0d1146454c`), `plugins/web/firecrawl/provider.py`.

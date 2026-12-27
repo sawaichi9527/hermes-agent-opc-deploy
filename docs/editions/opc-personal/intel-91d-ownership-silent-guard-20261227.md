@@ -86,9 +86,19 @@ Hermes 已有 `is_autonomous_silence_response()` 寬鬆判斷（允許 marker �
 - **失敗監控**：`Digest Push` (`c0873d88e5f1`)、`Auto retention` (`d45d114d1753`)、`cron-watchdog` (`81910c46118d`) 的 `failure_deliver` 已設為 `feishu`；前者失敗時會由 cron 失敗通知送出，不再只靜默。
 - `hermes-workspace/src/{intel_store,fast_track_watch,fast_track_probe}.py` 已同步 live 版本。
 
-## 8. 尚未完成
+## 8. 第二梯修正（2026-12-27 晚間）
 
-- FTW 完整 live 驗證（仍有待第一個真實 FTW 命中）。
-- `probe_url` 在伺服器不提供 `Last-Modified` 時仍有首次誤命中風險（RSS／HF／GitHub 已有 freshness）。
-- `watchlist_match` 載入失敗仍會靜默 fallback 成非 watchlist；可再加健康告警。
+- **Live FTW target**：已加入 `ftw-20261227-lame-duck-time-for-the-boomers`（CNN 2026-12-27 politics lead：`https://edition.cnn.com/2026/12/27/politics/trump-biden-clinton-baby-boomer-presidents-vis`；`url:` source；到期 2026-12-29 23:59）。`fast_track_probe` 已實際命中 1 個 candidate；20:58 手動觸發 91d（`t_f3c047aa`）走 live FTW 驗證。
+- **Watchlist 失敗不再靜默**：`intel_store.intake` 在 watchlist 載入失敗時 raise（`cmd_intake` 回 JSON error + exit 1），不再把所有 candidate 當非 watchlist 丟 Disposal。`cron-health-watchdog` 也檢查 watchlist 與 intel JSON。
+- **Watchdog 掛起偵測**：job `81910c46118d` 改名 `cron-health-watchdog`、改用 `cron_health_watchdog.py`（每 30m）：監控 91d／Digest Push／Auto retention 的 `last_status`、`failure_streak`、逾期 `next_run_at`、卡在 `claimed/running` 超過門檻的 execution、latest `unknown`、watchlist/intel JSON 健康。
+- **Digest Push 長度保護**：`MAX_MESSAGE_CHARS=3800`（env `HERMES_DIGEST_MAX_CHARS` 可調）；active 清單自動切成多則 Feishu 訊息，編號維持全域；任何一則失敗回 1，全部成功才更新 `last_push`。
+- **正式回歸測試**：`hermes-workspace/tests/test_intel_flow.py`（7 tests）：body_snippet、watchlist 失敗 fail-loud、FTW 單一 active hit／逾期／idempotent fulfill、probe URL scheme／Last-Modified／RFC822 RSS、Digest 分段、watchdog stale+bad watchlist。
+- **Upgrade smoke 提醒**：`hermes-upgrade-verify` skill、`post-upgrade-checklist.md` §0b、`patches/README.md` 都已加入「每次 update 必重打 Firecrawl + silent guard patch、check stash、smoke、restart gateway」。
+- `cron-governance` 的 job 名稱與監控說明同步為 `cron-health-watchdog`。
+
+## 9. 尚未完成
+
+- FTW live 走完整條：20:58 91d → W scan → M intake → P2 → M2 immediate；目前進行中，待完成。
+- `digest_push` 下一次 07:00 才會測到新的多則分段路徑（目前 active 0）。
 - `info-scan-triage` 舊內容保留在備份；若需要可搬去 archive。
+- `probe_url` 在伺服器完全不提供 `Last-Modified` 時仍有首次誤命中風險（RSS／HF／GitHub 已有 freshness）。

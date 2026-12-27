@@ -4,13 +4,29 @@
 > 本機對 OPC 部署做的自訂改動會被蓋掉或重置。更新後照此清單逐一檢查/重打，
 > 否則「活著但卡死」worker 的 safety net、per-profile stale timeout 等會悄悄消失。
 > 架構層可复用；host-specific 重打腳本見 hermes-workspace `docs/kanban-abandoned-reap-patch.md`。
-> **v0.23.6 起核心零本地修改**——自動歸檔等擴充已移出核心，改外部 janitor（§1）；
+> **注意：核心現在有兩個本地 patch（見 §0b：Firecrawl + silent guard）**；其餘自動歸檔等擴充已移出核心，改外部 janitor（§1）。
 > 並新增 v0.23.6+ 架構檢查點（§4：平台工具集／壓縮／cron 釘選／fallback／R3）。
 
 ## 0. 更新前先做
 - [ ] `git stash` / commit 本機未推送的自訂（config、patch 副本）。
 - [ ] 備份 `~/.hermes/`（至少 config.yaml、各 profile config.yaml、kanban.db）。
 - [ ] 記下本次 version tag，更新後 `hermes --version` 確認落點。
+
+## 0b. 每次 update 必重打的本地 patch（⭐ 優先）
+
+> `hermes update` 會覆寫 git tracked source；本機目前有兩個 patch，**每次升級後都要檢查、必要時重打**。
+> 若 update 曾失敗／重試，patch 也可能留在 `git stash`（2026-12-27 實際發生過）。
+
+- [ ] 跑一鍵檢查／重套：`bash /home/eye/workspace-hermes/repo-projects/github/hermes-agent-opc-deploy/patches/apply-local-patches.sh`
+  - 必要輸出：
+    - `firecrawl-v2-provider: already applied` 或 `applied`
+    - `silent-guard-internal-wake-20261227: already applied` 或 `applied`
+  - `CONFLICT` 不要 force，先 review upstream。
+- [ ] 查 `git stash list`；若有 update autostash 的本地 patch，手動 `git stash apply`。
+- [ ] 兩個 patch 各自 smoke：
+  - Firecrawl：`hermes -p writer -z 'Call the web_extract tool on https://example.com and reply with the page title only.'` → 應回 `Example Domain`。
+  - Silent guard：`~/workspace-hermes/tools/run-hermes-tests.sh tests/gateway/test_gateway_silence_tokens.py tests/gateway/test_response_filters.py tests/gateway/test_completion_silence_verdict.py` → 全 PASS（36 passed baseline）。
+- [ ] Patch 或更新後重啟 gateway，且確認無 active kanban worker；Lark 重新連線。
 
 ## 1. Dispatcher / kanban runtime（⭐ 最關鍵）
 > ⚠️ **舊檢查「abandoned-reap 核心補丁仍在？」已過時（v0.23.6 起核心零本地修改）。**
@@ -156,4 +172,4 @@ v1.1.1 後續（2026-12-27）：OV v0.6.0 + plugin/bridge 3.0.7；MCP 28→18 to
 v1.1.1 後續（2026-12-27）：Docker image refresh — SearXNG `2026.12.26-34c191342`、llama.cpp `b13719`、Firecrawl API build `2026-12-22`；RabbitMQ 同版 rebuild 未套；FoundationDB 維持 7.3.81。
 2026-12-27 old-image cleanup：所有未使用的舊 image tag（pre/rollback 與舊版）已刪除；目前僅保留 10 個 active images。舊 rollback 需重新 pull；`~/backups/docker-images-20261227/images-before-cleanup.txt` 留存清單。
 2026-12-27 晚間：91d M/M2 owner 校正為主 secretary；M wake 是 internal notification。Gateway silent guard patch（internal notification 套用寬鬆 `[SILENT]`）已加入 `patches/`；hermes update 後用 `patches/apply-local-patches.sh` 檢查/重套並重啟 gateway。
-2026-12-27 晚間（監控）：`Digest Push` c0873d88e5f1、`Auto retention` d45d114d1753、`cron-watchdog` 81910c46118d 的 `failure_deliver` 已設為 `feishu`，失敗不再只靜默；`91d` 由 watchdog 覆蓋。
+2026-12-27 晚間（監控）：`Digest Push` c0873d88e5f1、`Auto retention` d45d114d1753、`cron-health-watchdog` 81910c46118d 的 `failure_deliver` 已設為 `feishu`，失敗不再只靜默；`91d` 由 watchdog 覆蓋。
