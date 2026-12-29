@@ -172,6 +172,10 @@ def main() -> None:
 
         elif status in ("todo", "ready"):
             failed = [p for p in parents.get(tid, []) if p in tasks and tasks[p]["status"] in FAILED_PARENT]
+            active_parents = [
+                p for p in parents.get(tid, [])
+                if p in tasks and (tasks[p]["status"] or "") not in TERMINAL
+            ]
             if failed:
                 once(tid, "gated", f"⚠️ [{tid}] 被 parent {failed[0]}（blocked）卡住，需 unblock/archive：{title}", ev)
                 # recovery card: one per blocked parent, assigned to coordinator
@@ -191,6 +195,10 @@ def main() -> None:
                             alerts.append(f"🛠 已建立復原卡 {rid}（assignee=coordinator）處理 {pid} 的失敗")
                         else:
                             alerts.append(f"⚠️ 無法建立復原卡（{pid}），請人工處理")
+            elif active_parents:
+                # Dependency-gated todo/ready (usually M waiting for W) is not
+                # a coordinator queue delay; do not emit a progress digest.
+                continue
             elif status == "ready" and age > READY_UNCLAIMED:
                 once(tid, "unclaimed", f"⚠️ [{tid}] ready 但 {fmt_age(age)} 未被 dispatcher claim：{title}", ev)
             elif age > DIGEST_AFTER and (ev == 0 or NOW - ev > DIGEST_EVERY):
@@ -203,11 +211,27 @@ def main() -> None:
     if digests:
         alerts.extend(digests[:5])
 
+    def db_status(cid: str) -> str | None:
+        if not cid:
+            return None
+        row = con.execute("SELECT status FROM tasks WHERE id = ?", (cid,)).fetchone()
+        return (row["status"] if row else None)
+
     for key in list(state):
         if key.startswith("recovery:"):
+            # Keep a recovery marker only while the blocked parent or its
+            # recovery card is still live. Once the parent is done/archived
+            # (or gone), the marker is historical and should not accumulate.
+            pid = key.split(":", 1)[1]
+            rec = state.get(key) or {}
+            rid = rec.get("r") or ""
+            pstat = db_status(pid)
+            rstat = db_status(rid) if rid else None
+            if pstat is None or pstat in TERMINAL or rstat in TERMINAL:
+                state.pop(key, None)
             continue
         cid = key.split(":", 1)[0]
-        if cid not in tasks:
+        if cid not in tasks or (tasks[cid]["status"] or "") in TERMINAL:
             state.pop(key, None)
 
     save_state(state)
