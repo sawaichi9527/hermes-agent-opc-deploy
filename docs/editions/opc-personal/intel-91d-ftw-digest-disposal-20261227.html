@@ -91,13 +91,13 @@ strong{color:#0b2c43}
 <body>
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Hermes · secretary cron · 91d908e7d563</div>
+    <div class="eyebrow">Hermes · secretary cron · 91d908e7d563 · updated 2026-12-29</div>
     <h1>91d 定時情報推送<br>FTW / Digest / Disposal 完整機制</h1>
-    <p class="sub">被動 watchlist、半主動 Fast-Track Watchlist 與主動 3h cron 的分工；把 admission、delivery、dedup memory 分成三個明確狀態。</p>
+    <p class="sub">91d 只負責 3h 派掃描；M/M2 由主 secretary 執行 intake 與交付。被動 watchlist、半主動 FTW、Digest 與 Disposal 三個狀態，加上 owner-facing silent guard 與健康監控。</p>
     <div class="badges">
-      <span class="badge">2026-12-27</span>
-      <span class="badge">已上線</span>
-      <span class="badge">First live 17:40–19:00</span>
+      <span class="badge">初版 2026-12-27</span>
+      <span class="badge">更新 2026-12-29</span>
+      <span class="badge">FTW live 21:34</span>
       <span class="badge">Scope: 91d only</span>
     </div>
     <div class="hero-actions">
@@ -111,6 +111,7 @@ strong{color:#0b2c43}
     <p class="toc-title">目錄</p>
     <nav class="toc" aria-label="目錄">
 <ul>
+<li><a href="#0-2026-12-27-晚間至-12-29-的最新設計變更">0. 2026-12-27 晚間至 12-29 的最新設計變更</a></li>
 <li><a href="#1-摘要">1. 摘要</a></li>
 <li><a href="#2-現行-cron-與頻率">2. 現行 cron 與頻率</a><ul>
 <li><a href="#附屬-job-的目的">附屬 job 的目的</a></li>
@@ -123,8 +124,8 @@ strong{color:#0b2c43}
 </ul>
 </li>
 <li><a href="#4-掃描與分流-1a-1d-2">4. 掃描與分流（1a–1d、2）</a><ul>
-<li><a href="#第一段-91d-派工">第一段：91d 派工</a></li>
-<li><a href="#第二段-m-完成後-intel_store-py-intake">第二段：M 完成後 intel_store.py intake</a></li>
+<li><a href="#第一段-91d-派工-唯一工作">第一段：91d 派工（唯一工作）</a></li>
+<li><a href="#第二段-m-完成後-主-secretary-不是-91d-cron">第二段：M 完成後（主 secretary，不是 91d cron）</a></li>
 <li><a href="#material-update-判定">material update 判定</a></li>
 </ul>
 </li>
@@ -138,6 +139,7 @@ strong{color:#0b2c43}
 <li><a href="#跟-watchlist-的差異">跟 Watchlist 的差異</a></li>
 <li><a href="#註冊">註冊</a></li>
 <li><a href="#生命週期">生命週期</a></li>
+<li><a href="#live-驗證-2026-12-27-21-34">Live 驗證（2026-12-27 21:34）</a></li>
 </ul>
 </li>
 <li><a href="#7-disposal-與-ttl">7. Disposal 與 TTL</a><ul>
@@ -146,14 +148,20 @@ strong{color:#0b2c43}
 <li><a href="#為何-disposal-是-30-天">為何 Disposal 是 30 天</a></li>
 </ul>
 </li>
-<li><a href="#8-auto-retention-與退役">8. Auto retention 與退役</a><ul>
+<li><a href="#8-可靠性-監控與退役">8. 可靠性、監控與退役</a><ul>
+<li><a href="#owner-facing-silent-guard-2026-12-27-晚間">Owner-facing silent guard（2026-12-27 晚間）</a></li>
 <li><a href="#3-天自動清理">3 天自動清理</a></li>
+<li><a href="#健康監控與失敗告警">健康監控與失敗告警</a></li>
+<li><a href="#依賴閘門-watchdog-修正-2026-12-29">依賴閘門 watchdog 修正（2026-12-29）</a></li>
 <li><a href="#退役">退役</a></li>
 <li><a href="#max_tokens-校正">max_tokens 校正</a></li>
+<li><a href="#測試">測試</a></li>
 </ul>
 </li>
-<li><a href="#9-2026-12-27-live-驗證">9. 2026-12-27 live 驗證</a><ul>
-<li><a href="#尚未-live-驗證">尚未 live 驗證</a></li>
+<li><a href="#9-live-驗證與現行狀態">9. Live 驗證與現行狀態</a><ul>
+<li><a href="#時間線">時間線</a></li>
+<li><a href="#截至-2026-12-29-11-35-的狀態">截至 2026-12-29 11:35 的狀態</a></li>
+<li><a href="#尚未-live-驗證-殘餘風險">尚未 live 驗證／殘餘風險</a></li>
 </ul>
 </li>
 <li><a href="#10-前導清理-2026-12-27-同日">10. 前導清理（2026-12-27 同日）</a></li>
@@ -166,19 +174,67 @@ strong{color:#0b2c43}
   <main class="article">
     
 <section class="quick" aria-label="重點摘要">
-  <div class="card"><div class="k">範圍</div><div class="v">只限 91d</div><div class="d">其他 cron 預設不混用</div></div>
-  <div class="card"><div class="k">掃描 / Digest</div><div class="v">3h / 07:00·19:00</div><div class="d">Digest 全 active、不設上限</div></div>
+  <div class="card"><div class="k">範圍</div><div class="v">只限 91d</div><div class="d">91d cron 只派掃描；其他 cron 不混用</div></div>
+  <div class="card"><div class="k">M/M2 ownership</div><div class="v">主 secretary</div><div class="d">intake、P2、FTW immediate、Digest 寫回</div></div>
   <div class="card"><div class="k">TTL</div><div class="v">3d / 30d</div><div class="d">Digest D0+72h → Disposal 30d</div></div>
-  <div class="card"><div class="k">FTW</div><div class="v">半主動即時</div><div class="d">預設 30d；命中即時 P2</div></div>
+  <div class="card"><div class="k">FTW</div><div class="v">半主動即時</div><div class="d">live 驗證完成；預設 30d</div></div>
 </section>
 
     <h1 id="91d-定時情報推送-ftw-digest-disposal-完整機制">91d 定時情報推送：FTW / Digest / Disposal 完整機制</h1>
-<p><strong>日期：</strong> 2026-12-27（Asia/Taipei）<br />
-<strong>狀態：</strong> 已上線；2026-12-27 17:40–19:00 首次 live 驗證通過<br />
+<p><strong>初版：</strong> 2026-12-27（Asia/Taipei）<br />
+<strong>最新更新：</strong> 2026-12-29（更新 ownership、silent guard、health watchdog、FTW live、dependency-gating 修正）<br />
+<strong>狀態：</strong> 已上線；2026-12-27 19:00 首次 Digest push、21:34 FTW immediate live 驗證完成；2026-12-29 11:35 現行狀態見 §9<br />
 <strong>範圍：</strong> 只搭配 secretary profile 的 job <code>91d908e7d563</code>「定向情報推送」。其他 cron job 除非主人特別指定，預設不混用本機制。</p>
+<blockquote>
+<p>2026-12-27 晚間的 M/M2 ownership、owner-facing silent guard、健康監控與 FTW 修正，詳見同目錄的 <code>intel-91d-ownership-silent-guard-20261227.md</code>；本文已併入其結論。</p>
+</blockquote>
+<hr />
+<h2 id="0-2026-12-27-晚間至-12-29-的最新設計變更">0. 2026-12-27 晚間至 12-29 的最新設計變更</h2>
+<table>
+<thead>
+<tr>
+<th>變更</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M/M2 ownership（A 方案）</strong></td>
+<td>M/M2 完成 wake 進<strong>主 secretary owner chat session</strong>，不是 <code>91d</code> cron；<strong>91d cron 只負責每 3h 建 P 派掃描</strong>。M 完成後由主 secretary 執行 <code>intel_store.py intake</code>、建 P2、FTW 即時交付、Digest 寫回。</td>
+</tr>
+<tr>
+<td><strong>Owner-facing silent guard</strong></td>
+<td>gateway 對 internal notification / kanban machinery turn 改用寬鬆 <code>is_autonomous_silence_response()</code>；主 secretary 回「內部註記 + <code>[SILENT]</code>」不再外送。Human turn 仍 exact-only，避免誤吞真正答案。</td>
+</tr>
+<tr>
+<td><strong>FTW live 驗證</strong></td>
+<td>2026-12-27 20:58–21:34，CNN lead article one-shot target 經 91d → W probe → M intake → P2 → M2 → fulfill → owner 即時報告全鏈完成；FTW 清空、Disposal +1。</td>
+</tr>
+<tr>
+<td><strong>Health watchdog</strong></td>
+<td><code>81910c46118d</code> 改名 <code>cron-health-watchdog</code>（30m，<code>cron_health_watchdog.py</code>）：檢查 91d／Digest Push／Auto retention 的狀態、stale execution、逾期排程、watchlist/intel JSON。</td>
+</tr>
+<tr>
+<td><strong>失敗不再靜默</strong></td>
+<td>Digest Push、Auto retention、cron-health-watchdog 的 <code>failure_deliver=feishu</code>；watchlist 載入失敗改 fail-loud，不再把所有 candidate 當非 watchlist。</td>
+</tr>
+<tr>
+<td><strong>FTW / probe 修正</strong></td>
+<td>同一 FTW 只保留一個 active hit；<code>hit</code>/<code>researching</code> 也會到期；晚到 M2 的 fulfill 會沿用既有 Disposal；probe 加 RSS／URL freshness；<code>intake</code> 支援 <code>body_snippet</code> fallback。</td>
+</tr>
+<tr>
+<td><strong>Digest Push 長度保護</strong></td>
+<td><code>MAX_MESSAGE_CHARS=3800</code>（env 可調）；active 清單太長時自動分多則 Feishu 訊息；全成功才更新 <code>last_push</code>。</td>
+</tr>
+<tr>
+<td><strong>依賴閘門 watchdog 修正（12-29）</strong></td>
+<td>預設 profile <code>kanban-report-watchdog</code> 不再把「等待 W 的 M」當成 coordinator 排隊中；只對真正可 claim 或 running 的卡做 digest。</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="1-摘要">1. 摘要</h2>
-<p>原本的 91d 情報流程是：</p>
+<p>舊 91d 流程：</p>
 <pre><code class="language-text">每 90m 掃描
   ├─ watchlist 命中 → 立即 P2 → 立即推送
   ├─ 非 watchlist 高價值 → fallback queue（每日最多 5 條）
@@ -190,8 +246,9 @@ strong{color:#0b2c43}
 <li>watchlist 命中直接 immediate push，沒有「主人是否真的要看」的中間閘門。</li>
 <li>非 watchlist 高價值與 watchlist 混在同一條優先級，無法表達「我特別要追蹤某個目標」。</li>
 <li>沒有 dedup memory；已處理、已忽略、已過期的資訊會反覆回來。</li>
+<li>M/M2 wake 實際進主 secretary，不是 91d cron；舊 prompt 把 M/M2 handler 放在 cron，造成 ownership 錯位與內部摘要外洩。</li>
 </ul>
-<p>新機制改為三個明確角色：</p>
+<p>新機制：</p>
 <table>
 <thead>
 <tr>
@@ -204,7 +261,7 @@ strong{color:#0b2c43}
 <tr>
 <td>主動（active）</td>
 <td>91d cron</td>
-<td>每 3h 掃描；不自己研究；只派工與分流</td>
+<td>每 3h 掃描；<strong>只建 P 派掃描</strong>；不 intake、不建 P2、不送 Digest</td>
 </tr>
 <tr>
 <td>被動（passive）</td>
@@ -216,9 +273,14 @@ strong{color:#0b2c43}
 <td><strong>Fast-Track Watchlist（FTW）</strong></td>
 <td>主人額外指定、即時響應的追蹤目標；命中立即 P2／報告</td>
 </tr>
+<tr>
+<td>協調與交付</td>
+<td>主 secretary</td>
+<td>M/M2 完成後 intake、建 P2、FTW immediate、Digest 寫回、owner 交付</td>
+</tr>
 </tbody>
 </table>
-<p>以及兩個狀態清單：</p>
+<p>兩個狀態清單：</p>
 <pre><code class="language-text">Digest（active，D0 固定；D0+72h → Disposal）
 Disposal（dedup memory；預設 30 天；keep=true 不自動過期）
 </code></pre>
@@ -229,56 +291,72 @@ Disposal（dedup memory；預設 30 天；keep=true 不自動過期）
 <tr>
 <th>Job</th>
 <th>ID</th>
+<th>Profile</th>
 <th>頻率</th>
-<th>狀態</th>
+<th>狀態／備註</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>定向情報推送</td>
 <td><code>91d908e7d563</code></td>
-<td><strong>every 3h</strong>（原 every 90m）</td>
-<td>active</td>
+<td>secretary</td>
+<td><strong>every 3h</strong></td>
+<td>active；只建 P 派掃描；<code>deliver=local</code></td>
 </tr>
 <tr>
 <td>Digest Push (91d) 07/19</td>
 <td><code>c0873d88e5f1</code></td>
+<td>secretary</td>
 <td><code>0 7,19 * * *</code></td>
-<td>active（no-agent）</td>
+<td>active；no-agent；<code>failure_deliver=feishu</code></td>
 </tr>
 <tr>
 <td>Auto investigation expiry (3d)</td>
 <td><code>d45d114d1753</code></td>
+<td>secretary</td>
 <td><code>0 4 * * *</code></td>
-<td>active（no-agent）</td>
+<td>active；no-agent；<code>failure_deliver=feishu</code></td>
 </tr>
 <tr>
-<td>cron-watchdog-91d</td>
+<td>cron-health-watchdog</td>
 <td><code>81910c46118d</code></td>
+<td>secretary</td>
 <td>every 30m</td>
-<td>active（保留）</td>
+<td>active；no-agent；監控 91d／Digest Push／Auto retention／JSON</td>
 </tr>
 <tr>
 <td>max_tokens 截斷監測</td>
 <td><code>c0921a907465</code></td>
+<td>secretary</td>
 <td><code>0 9 * * *</code></td>
-<td>active（保留）</td>
+<td>active；no-agent</td>
+</tr>
+<tr>
+<td>kanban-report-watchdog</td>
+<td><code>a323c2a3be84</code></td>
+<td>default</td>
+<td>every 5m</td>
+<td>active；no-agent；預設 board watchdog</td>
 </tr>
 <tr>
 <td>繁中後置過濾器（純腳本）</td>
 <td><code>4e1a92d56868</code></td>
+<td>secretary</td>
 <td>every 60m</td>
 <td><strong>paused／退役</strong></td>
 </tr>
 <tr>
 <td>繁中後置過濾器（Forge）</td>
 <td><code>3c4b65e4a2c6</code></td>
+<td>secretary</td>
 <td>every 60m</td>
 <td>paused（先前已停）</td>
 </tr>
 <tr>
 <td>Fallback Digest Queue</td>
 <td><code>f1d2e3a4b5c6</code></td>
+<td>secretary</td>
 <td>every 15m</td>
 <td><strong>paused／退役</strong></td>
 </tr>
@@ -290,34 +368,39 @@ Disposal（dedup memory；預設 30 天；keep=true 不自動過期）
 <tr>
 <th>Job</th>
 <th>目的</th>
-<th>為何是這個設定</th>
+<th>設定原因</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>繁中後置過濾器</td>
-<td>舊架構：讀 91d 最新輸出、檢查完整英文句、直接由 bot 發飛書；也寫 <code>pushed_items</code>、做 <code>auto_routing_pending</code> 提醒、保留 3 天輸出</td>
-<td>60m 是舊 91d 直接推送時代的節奏；新流程已無角色，且會繞過 Digest/Disposal，因此退役</td>
+<td>舊架構：讀 91d 最新輸出、英檢、直接 bot 送飛書；寫 <code>pushed_items</code>、<code>auto_routing_pending</code> 提醒、3 天輸出保留</td>
+<td>舊 91d 直接推送時代；新流程已無角色，且會繞過 Digest/Disposal；退役</td>
 </tr>
 <tr>
-<td>cron-watchdog</td>
-<td>讀 <code>jobs.json</code> 的 <code>last_status</code>／<code>failure_streak</code> 與 executions；健康時空 stdout、失敗才通知</td>
-<td>30m 讓 91d 卡死時及早發現；保留不變</td>
+<td>cron-health-watchdog</td>
+<td>監控 91d／Digest Push／Auto retention 的 last_status、failure_streak、逾期 next_run、卡住 execution、watchlist/intel JSON；健康時 silent</td>
+<td>舊 91d watchdog 只檢查單一 job；新流程有多個 job 與 JSON 狀態</td>
 </tr>
 <tr>
 <td>max_tokens 截斷監測</td>
-<td>掃所有 DB 過去 7 天 assistant <code>finish_reason='length'</code>，有截斷才警告</td>
-<td>屬趨勢監測，不需即時；每日 09:00 一次</td>
+<td>掃所有 DB 過去 7 天 assistant <code>finish_reason='length'</code></td>
+<td>趨勢監測；每日 09:00 一次</td>
 </tr>
 <tr>
 <td>Digest Push</td>
-<td>07:00 / 19:00 推送全部 active Digest；無 5 條上限</td>
+<td>07:00／19:00 推送全部 active Digest</td>
 <td>新流程的逐級確認節奏；D0+72h 到期</td>
 </tr>
 <tr>
 <td>Auto investigation expiry</td>
-<td>清 &gt;3 天的自動調查 sessions／報告／work candidates；<code>.keep</code> 保護</td>
+<td>清 &gt;3 天自動調查 sessions／報告／work candidates；<code>.keep</code> 保護</td>
 <td>主人決定自動調查資訊 TTL=3 天</td>
+</tr>
+<tr>
+<td>kanban-report-watchdog</td>
+<td>board 卡 stale heartbeat、blocked、dependency-gated、ready unclaimed、長執行 digest；必要時建 recovery 卡</td>
+<td>獨立於 91d；12-29 修正 dependency-gating 誤報</td>
 </tr>
 </tbody>
 </table>
@@ -341,39 +424,41 @@ D0 永不因重複出現／material update／Digest push 而改變
 <ul>
 <li>正規化 URL：去掉 fragment 與 <code>utm_*</code> / <code>fbclid</code> / <code>gclid</code> 等追蹤參數。</li>
 <li>正規化 title：NFKC、casefold、去標點、壓縮空白。</li>
-<li>同時保存 <code>dedup_key</code>、<code>url_key</code>、<code>title_key</code>；由任一個 key 命中即視為同項目。</li>
-<li>Disposal 記錄可保存多個 <code>dedup_keys</code>；FTW 請求到期／取消用 <code>ftw:&lt;id&gt;</code> 避免阻擋未來的新資訊。</li>
+<li>同時保存 <code>dedup_key</code>、<code>url_key</code>、<code>title_key</code>；任一個命中即同項目。</li>
+<li>Disposal 可存多個 <code>dedup_keys</code>；FTW 到期／取消用 <code>ftw:&lt;id&gt;</code> 避免阻擋未來新資訊。</li>
+<li><code>intake</code> 在缺少 <code>body_snippet</code> 時以 <code>body</code>／<code>why</code>／<code>summary</code> 補上，避免只在內文命中的 watchlist／FTW 候選漏判。</li>
 </ul>
 <hr />
 <h2 id="4-掃描與分流-1a-1d-2">4. 掃描與分流（1a–1d、2）</h2>
-<h3 id="第一段-91d-派工">第一段：91d 派工</h3>
+<h3 id="第一段-91d-派工-唯一工作">第一段：91d 派工（唯一工作）</h3>
 <p>91d 每 3h 建 P（assignee=coordinator），要求掃描：</p>
 <ul>
 <li>HN front page、訂閱 RSS、llama.cpp / MCP SDK / Ollama releases。</li>
-<li><strong>FTW 定向探測</strong>：讀 <code>fast-track-watchlist.json</code>，對 <code>watching</code> 的 target 執行 <code>fast_track_probe.py</code>；支援：</li>
+<li><strong>FTW 定向探測</strong>：讀 <code>fast-track-watchlist.json</code>，對 <code>watching</code> target 執行 <code>fast_track_probe.py</code>；支援：</li>
 <li><code>huggingface:org/model</code></li>
 <li><code>github:owner/repo</code></li>
-<li><code>rss:https://...</code></li>
-<li><code>url:https://...</code></li>
+<li><code>rss:https://...</code>（含 RFC 822 pubDate freshness）</li>
+<li><code>url:https://...</code>（優先使用 <code>Last-Modified</code>；沒有日期時列為殘餘風險）</li>
 <li><code>hn</code>（沿用一般掃描）</li>
 <li>FTW probe 命中併入同一份 candidates JSONL，帶 <code>ftw_ids</code>。</li>
-<li>不為任何 FTW target 新增 cron job；所有目標共用 91d 的 3h 掃描。</li>
+<li><strong>不為任何 FTW target 新增 cron job</strong>。</li>
+<li>P body 必須保留「<strong>後續（給 secretary）</strong>」handoff：M 完成後由主 secretary 執行 intake、FTW/Digest 分流與嚴格 <code>[SILENT]</code>。</li>
 </ul>
-<h3 id="第二段-m-完成後-intel_store-py-intake">第二段：M 完成後 <code>intel_store.py intake</code></h3>
-<pre><code class="language-text">lookup dedup_key
-├─ Disposal 命中 → 丟棄（1c）；更新 skip counter
-├─ FTW active 命中 → ftw_hit（即時 P2，唯一 immediate）
-│    └─ 已在 Digest → 從 Digest 移除並升格 FTW
-├─ Digest 命中 → 保留 D0；last_seen_at 更新
-│    ├─ material_update=true → digest_update（建更新 P2）
-│    └─ 否則 → digest_existing（不動作）
-└─ 兩者皆無
-     ├─ watchlist 命中（未排除）→ new_digest（D0=now；自動 P2）
-     ├─ watchlist exclusion → Disposal（watchlist_excluded）
-     └─ 非 watchlist → Disposal（not_watchlist，不研究、不推送）
+<h3 id="第二段-m-完成後-主-secretary-不是-91d-cron">第二段：M 完成後（主 secretary，不是 91d cron）</h3>
+<pre><code class="language-text">M wake → 主 secretary owner chat session
+  → 讀 M 結果與最新 candidates
+  → intel_store.py intake
+</code></pre>
+<p>Lookup 順序：</p>
+<pre><code class="language-text">Disposal 命中 → 丟棄（1c）
+FTW active 命中 → ftw_hit（唯一 immediate）
+Digest 命中 → 保留 D0；material_update=true 才 digest_update
+watchlist 命中（未排除）→ new_digest（D0=now；自動 P2）
+watchlist exclusion → Disposal（watchlist_excluded）
+非 watchlist → Disposal（not_watchlist）
 </code></pre>
 <ul>
-<li><strong>1a</strong>：watchlist 命中、Digest/Disposal 皆無 → 新 Digest D0 + 自動初步調查 P2。</li>
+<li><strong>1a</strong>：watchlist 命中、Digest/Disposal 皆無 → 新 Digest D0 + 自動調查 P2。</li>
 <li><strong>1b</strong>：watchlist 命中、Digest 已有 → 不重設 D0；只有 material update 才派更新 P2。</li>
 <li><strong>1c</strong>：watchlist 命中、Digest 無、Disposal 有 → 直接丟棄。</li>
 <li><strong>1d</strong>：不在 watchlist → Disposal；不調查、不推送。</li>
@@ -395,13 +480,12 @@ D0 永不因重複出現／material update／Digest push 而改變
 <h3 id="推送">推送</h3>
 <pre><code class="language-text">每日 07:00、19:00
 推送全部 active Digest（不限制 5 條）
-每則標示 D0、D+3 到期、調查狀態、摘要、來源、報告路徑
 </code></pre>
-<p>每次推送：</p>
 <ul>
-<li>更新 item <code>notified_at</code>、<code>notification_count</code>；</li>
-<li>更新 digest <code>last_push_id</code> / <code>last_push_ids</code>；</li>
-<li><strong>不改 D0</strong>。</li>
+<li>每則顯示 D0、D+3 到期、調查狀態、摘要、來源、報告路徑。</li>
+<li>每次推送更新 <code>notified_at</code>、<code>notification_count</code>、<code>last_push_ids</code>；<strong>不改 D0</strong>。</li>
+<li>長度保護：<code>MAX_MESSAGE_CHARS=3800</code>（env <code>HERMES_DIGEST_MAX_CHARS</code> 可調）；超過時自動切成多則 Feishu 訊息，編號維持全域；任何一則失敗回 1，全部成功才更新 <code>last_push</code>。</li>
+<li><strong>不設 5 條上限</strong>；D0+72h 到期。</li>
 </ul>
 <h3 id="主人回覆-主-secretary-呼叫-intel_store-py-action-text">主人回覆（主 secretary 呼叫 <code>intel_store.py action --text</code>）</h3>
 <table>
@@ -448,7 +532,9 @@ D0 永不因重複出現／material update／Digest push 而改變
 </table>
 <ul>
 <li>編號 N 對應最近一次 Digest push 的 <code>[1]…[N]</code>；腳本以 <code>last_push_ids</code> 對應。</li>
-<li><code>processing</code> 項目不參與自動 D+3 到期，避免主人已要求深研卻在途中被移走。</li>
+<li><code>processing</code> 項目不參與自動 D+3 到期。</li>
+<li>Digest 自動調查的 P2（<code>mode: digest_auto</code>）完成後只寫回 Digest（<code>attach-report</code>），<strong>不 immediate 推送</strong>；等下一次 07:00/19:00 push。</li>
+<li>主人 <code>深研 N</code> 由主 secretary 建 P2；M2 完成後 attach + dispose + 交付報告。</li>
 </ul>
 <hr />
 <h2 id="6-fast-track-watchlist-ftw-半主動">6. Fast-Track Watchlist（FTW，半主動）</h2>
@@ -477,7 +563,7 @@ D0 永不因重複出現／material update／Digest push 而改變
 <tr>
 <td>通知</td>
 <td>只進 Digest，等 07:00/19:00</td>
-<td>命中即時 P2／報告</td>
+<td>命中即時 P2／報告（由主 secretary 交付）</td>
 </tr>
 <tr>
 <td>期限</td>
@@ -487,7 +573,7 @@ D0 永不因重複出現／material update／Digest push 而改變
 <tr>
 <td>目的</td>
 <td>被動過濾</td>
-<td>針對日期不確定的目標（如新模型發布）做即時響應</td>
+<td>日期不確定的目標（如新模型發布）即時響應</td>
 </tr>
 </tbody>
 </table>
@@ -502,7 +588,7 @@ D0 永不因重複出現／material update／Digest push 而改變
 <li>預設 30 天；不指定 <code>--until</code> 即 30 天。</li>
 <li><strong>不建立新 cron</strong>。</li>
 <li>回傳 FTW id、期限；若近期已有相符的 Digest／Disposal，回報 <code>existing_digest</code> / <code>existing_disposal</code>。</li>
-<li>其餘命令：<code>list</code>、<code>extend --id ... --until ...</code>、<code>cancel --id ...</code>、<code>keep --id ...</code>。</li>
+<li>其他命令：<code>list</code>、<code>extend</code>、<code>cancel</code>、<code>keep</code>。</li>
 </ul>
 <h3 id="生命週期">生命週期</h3>
 <pre><code class="language-text">watching
@@ -512,11 +598,21 @@ D0 永不因重複出現／material update／Digest push 而改變
   └─ 主人保留 → kept → Disposal(keep=true)
 </code></pre>
 <ul>
-<li>命中 → 建 P2（<code>mode: ftw_immediate</code>）→ <code>mark-researching</code>。</li>
-<li>M2 完成後 <code>fast_track_watch.py fulfill</code> → FTW 與命中移到 Disposal；實質報告立即交付。</li>
+<li>命中 → 主 secretary 建 P2（<code>mode: ftw_immediate</code>）→ <code>mark-researching</code>。</li>
+<li>M2 完成後主 secretary <code>fulfill</code> → FTW 與命中移到 Disposal；實質報告立即交付 owner。</li>
 <li>無實質內容：仍 fulfill，但 <code>[SILENT]</code>。</li>
-<li>FTW 到期／取消不阻擋未來相同 target 的新資訊（dedup key 只用 <code>ftw:&lt;id&gt;</code>）。</li>
+<li>同一 FTW 只保留一個 active hit；<code>hit</code>/<code>researching</code> 期間第二個 signal 記為 <code>ftw_existing</code>（<code>additional_signals</code>），不另建 P2。</li>
+<li><code>sweep</code> 也讓 <code>hit</code>/<code>researching</code> 在 <code>expires_at</code> 後到期；晚到的 M2 fulfill 會沿用既有的 <code>ftw:&lt;id&gt;</code> Disposal（<code>already_disposed</code>）。</li>
+<li>FTW 到期／取消不阻擋未來相同 target 的新資訊。</li>
 <li>命中已在 Digest：升格 FTW 並從 Digest 移除，避免重複。</li>
+</ul>
+<h3 id="live-驗證-2026-12-27-21-34">Live 驗證（2026-12-27 21:34）</h3>
+<ul>
+<li>target：CNN 2026-12-27 politics lead article（one-shot，<code>url:</code> source）。</li>
+<li>20:58 手動觸發 91d → P <code>t_f3c047aa</code>；W probe 命中；M <code>t_580fdbd2</code> 21:14 完成。</li>
+<li>主 secretary 21:14 intake <code>ftw_hit=1</code>；21:16 建 P2 <code>t_160a3eb1</code>；W2 21:28 完成報告；M2 <code>t_0445a838</code> 21:33 完成（29/29 PASS）。</li>
+<li>21:34 <code>fulfill</code> → Disposal；最新 FTW list 清空；<strong>21:34:56 owner chat 收到 FTW 即時報告</strong>。</li>
+<li>結論：FTW add → 91d probe → M intake → P2 → M2 → fulfill → owner immediate 全鏈 live 驗證通過。</li>
 </ul>
 <hr />
 <h2 id="7-disposal-與-ttl">7. Disposal 與 TTL</h2>
@@ -576,7 +672,17 @@ D0 永不因重複出現／material update／Digest push 而改變
 <li>7 天容易讓同一事件再次進來；30 天較能從源頭攔掉重複雜訊。</li>
 </ul>
 <hr />
-<h2 id="8-auto-retention-與退役">8. Auto retention 與退役</h2>
+<h2 id="8-可靠性-監控與退役">8. 可靠性、監控與退役</h2>
+<h3 id="owner-facing-silent-guard-2026-12-27-晚間">Owner-facing silent guard（2026-12-27 晚間）</h3>
+<ul>
+<li><strong>問題</strong>：主 secretary 在 M/M2 wake 後曾送出「內部摘要 + <code>[SILENT]</code>」；response 492/428 chars，gateway 仍送出 482/418 chars。舊繁中後置過濾器保護不到主 session 的 M wake，且直接繞過 gateway。</li>
+<li><strong>修法</strong>：gateway 對 internal notification / machinery turn 使用寬鬆 <code>is_autonomous_silence_response()</code>；human turn 維持 exact-only。</li>
+<li><code>gateway/response_filters.py</code>：<code>is_intentional_silence_agent_result(..., machinery=False)</code>；machinery 使用寬鬆判斷。</li>
+<li><code>gateway/run_turn_persistence.py</code>、<code>run_turn.py</code>、<code>reply_delivery.py</code> 傳入 terminal display kind。</li>
+<li>internal wake 回 <code>private note + [SILENT]</code> → 不送出，transcript 保留；human 回「答案 + <code>[SILENT]</code>」仍送出答案。</li>
+<li><strong>驗證</strong>：<code>test_gateway_silence_tokens.py</code>、<code>test_response_filters.py</code>、<code>test_completion_silence_verdict.py</code> 共 <strong>36 passed</strong>；19:56 live 主 secretary 精確 <code>[SILENT]</code>，gateway 記錄 <code>Suppressing intentional silence marker</code>；owner 未收到內部摘要。</li>
+<li>Patch：<code>hermes-agent-opc-deploy/patches/silent-guard-internal-wake-20261227.patch</code>；<code>apply-local-patches.sh</code> 同時檢查 Firecrawl 與 silent guard。</li>
+</ul>
 <h3 id="3-天自動清理">3 天自動清理</h3>
 <p><code>auto_retention_3d.py</code>（每日 04:00）：</p>
 <ul>
@@ -585,6 +691,20 @@ D0 永不因重複出現／material update／Digest push 而改變
 <li>報告檔：<code>eval_*.md</code>、<code>forge-guardrails-scan-*.md</code>；<code>.keep</code> 保護。</li>
 <li><code>work/candidates-*</code>、<code>raw-*</code>：3 天。</li>
 <li>不動 owner chat；不刪 Disposal metadata；不刪 <code>hermes-session-archive</code>（手動 archive 例外）。</li>
+</ul>
+<h3 id="健康監控與失敗告警">健康監控與失敗告警</h3>
+<ul>
+<li><code>cron-health-watchdog</code> 取代舊 <code>cron-watchdog-91d</code>；檢查 91d／Digest Push／Auto retention 的 <code>last_status</code>、<code>failure_streak</code>、逾期 <code>next_run_at</code>、卡在 claimed/running 的 execution、latest unknown、watchlist/intel JSON 健康。</li>
+<li>Digest Push、Auto retention、cron-health-watchdog 的 <code>failure_deliver=feishu</code>。</li>
+<li>Watchlist 載入失敗改 fail-loud；<code>intake</code> 回 JSON error + exit 1，不再把所有 candidate 當非 watchlist 丟 Disposal。</li>
+<li><code>kanban-report-watchdog</code>（default profile，5m）：dependency-gated 的 todo/ready（等待 running parent W）不再被當成 coordinator 排隊中；真正可 claim／running 的 digest 保留。</li>
+</ul>
+<h3 id="依賴閘門-watchdog-修正-2026-12-29">依賴閘門 watchdog 修正（2026-12-29）</h3>
+<ul>
+<li>08:25 出現一則 <code>coordinator 排隊中（15 分）</code>：M <code>t_0f298f9b</code> 08:09:53 建立，parent W <code>t_878461dd</code> 08:10–08:25:57 執行中；M 08:26:04 才開始。</li>
+<li>舊 watchdog 把 todo M 誤標成 coordinator queue；修正為：<code>todo</code>/<code>ready</code> 若有未完成 parent，跳過 queue digest。</li>
+<li>測試：dependency-gated M 不再輸出；parent 已 done 的真正排隊卡仍輸出。</li>
+<li>Live：11:25 run silent；11:30 W 完成後 M 立即開始。</li>
 </ul>
 <h3 id="退役">退役</h3>
 <table>
@@ -623,6 +743,10 @@ D0 永不因重複出現／material update／Digest push 而改變
 <td>舊 &gt;3 天 eval 報告</td>
 <td>38 項先移到 <code>hermes-retired/20261227-old-evals/</code>，未直接刪</td>
 </tr>
+<tr>
+<td><code>info-scan-triage</code> 舊 skill</td>
+<td>已備份到 <code>~/.backups/archive/info-scan-triage-20261227/</code>（預計 30 天後刪）；改為 <code>intel-91d-flow</code> redirect</td>
+</tr>
 </tbody>
 </table>
 <h3 id="max_tokens-校正">max_tokens 校正</h3>
@@ -632,8 +756,16 @@ D0 永不因重複出現／material update／Digest push 而改變
 <li>Hermes v1.1.1 不再讀 <code>agent.max_tokens</code> / <code>model.max_tokens</code> 等 client output cap；legacy <code>agent.max_tokens</code>（global 32768、profiles 65536）已移除並備份。</li>
 <li><code>check_max_tokens_truncation.py</code> 原常數（32768/65536/262144）過期，已校正為 512K/128K；過去 7 天 0 次 <code>finish_reason='length'</code>。</li>
 </ul>
+<h3 id="測試">測試</h3>
+<ul>
+<li><code>tests/test_intel_flow.py</code>（7 tests）：body_snippet、watchlist 失敗 fail-loud、FTW 單一 active hit／逾期／idempotent fulfill、probe URL scheme／Last-Modified／RFC822 RSS、Digest 分段、watchdog stale+bad watchlist。</li>
+<li>gateway silent guard：36 passed。</li>
+<li><code>intel_store.py</code> temp tests：1a、1b D0 保留、1c、1d、FTW hit／fulfill、保留、D+3 sweep、FTW 30d、Digest push dry-run、RSS／URL probe。</li>
+<li><code>hermes -p secretary cron doctor</code>：no issues（5 active）。</li>
+</ul>
 <hr />
-<h2 id="9-2026-12-27-live-驗證">9. 2026-12-27 live 驗證</h2>
+<h2 id="9-live-驗證與現行狀態">9. Live 驗證與現行狀態</h2>
+<h3 id="時間線">時間線</h3>
 <table>
 <thead>
 <tr>
@@ -643,80 +775,90 @@ D0 永不因重複出現／material update／Digest push 而改變
 </thead>
 <tbody>
 <tr>
-<td>16:45–16:54</td>
-<td>舊 <code>fallback-queue</code> 173 條遷移到 Disposal；舊 filter／fallback digest paused</td>
+<td>12-27 16:58</td>
+<td>新 prompt 建 P；P <code>t_821f2a7f</code></td>
 </tr>
 <tr>
-<td>16:58</td>
-<td>手動觸發 91d 新 prompt；P <code>t_821f2a7f</code> 建立</td>
+<td>12-27 17:25／17:40</td>
+<td>W <code>t_879f1495</code> 完成；M <code>t_ddbe33e8</code> 完成</td>
 </tr>
 <tr>
-<td>17:09</td>
-<td>舊流程 P2 的 M2 完成；新 91d session 接手，將報告寫回 Digest</td>
+<td>12-27 17:43</td>
+<td>M handler intake：1 候選 → Disposal；Digest 1 active</td>
 </tr>
 <tr>
-<td>17:22</td>
-<td>intake 命中 3 個候選：1 個新 Digest（LM Studio Bionic）、2 個 Disposal；P2 報告 attach 到 Digest</td>
+<td>12-27 19:00</td>
+<td>第一次 Digest Push 實際發送（<code>dg-20261227-c78b5f64</code>，<code>notification_count=1</code>）</td>
 </tr>
 <tr>
-<td>17:25</td>
-<td>新掃描 W <code>t_879f1495</code> 完成；candidates 3105 bytes</td>
+<td>12-27 19:56</td>
+<td>ownership 校正後 live：M <code>t_41b1763a</code> wake 進主 secretary；intake 2 候選 → Disposal；最終精確 <code>[SILENT]</code>，owner 未收到內部摘要</td>
 </tr>
 <tr>
-<td>17:40</td>
-<td>新掃描 M <code>t_ddbe33e8</code> 完成</td>
+<td>12-27 20:28</td>
+<td>gateway 重啟，silent guard 生效；cron scheduler 5 active</td>
 </tr>
 <tr>
-<td>17:43</td>
-<td>新 M handler intake：1 個候選 → Disposal；Digest 仍為 1 active</td>
+<td>12-27 20:58–21:34</td>
+<td>FTW one-shot live：probe → intake → P2 → M2 → fulfill → owner 即時報告；FTW 清空、Disposal 180</td>
 </tr>
 <tr>
-<td>19:00</td>
-<td>Digest Push 實際發送，<code>dg-20261227-c78b5f64</code>；<code>notified_at=19:00:06</code>、<code>notification_count=1</code></td>
+<td>12-28 05:20／14:38</td>
+<td>新 Digest 自動 P2：<code>dg-20261228-871d1d26</code>、<code>dg-20261228-e28a3d6a</code>；報告完成</td>
 </tr>
 <tr>
-<td>之後</td>
-<td>下一次 Digest Push 2026-12-28 07:00；下一次 91d 19:55</td>
+<td>12-28 07:00／19:00、12-29 07:00</td>
+<td>Digest Push 實際發送（1→2→2 則）</td>
+</tr>
+<tr>
+<td>12-29 08:25</td>
+<td><code>kanban-report-watchdog</code> 誤報 M 等待 W 為 coordinator 排隊</td>
+</tr>
+<tr>
+<td>12-29 11:25</td>
+<td>watchdog 修正後 live silent；11:30 W 完成後 M 立即開始</td>
+</tr>
+<tr>
+<td>12-29 11:35</td>
+<td>新 Digest <code>dg-20261229-701236bd</code> 自動 P2 啟動（<code>t_bcdc4b3d</code>）</td>
 </tr>
 </tbody>
 </table>
-<p>截至目前：</p>
-<pre><code class="language-text">Digest: 1 active
-Disposal: 176
+<h3 id="截至-2026-12-29-11-35-的狀態">截至 2026-12-29 11:35 的狀態</h3>
+<pre><code class="language-text">Digest: 3 active（2 份報告已完成，1 份調查中）
+Disposal: 227
 FTW: 0
 </code></pre>
-<p>驗證方式：</p>
 <ul>
-<li><code>hermes -p secretary cron doctor</code>：no issues（5 active）。</li>
-<li><code>intel_store.py</code> temp tests：1a、1b D0 保留、1c、1d、FTW hit／fulfill、保留、D+3 sweep、FTW 30d、Digest push dry-run、RSS／URL probe。</li>
-<li>Live：91d 新 prompt、P/W/M、M handler intake、M2 報告 attach、Digest push 均已實際跑過。</li>
+<li>2 份已完成報告：<code>dg-20261228-871d1d26</code>、<code>dg-20261228-e28a3d6a</code>。</li>
+<li>1 份調查中：<code>dg-20261229-701236bd</code>。</li>
+<li>12-28 的 intake 顯示新 Digest 自動 P2 已 live 走通；FTW immediate 已於 12-27 21:34 live 走通。</li>
 </ul>
-<h3 id="尚未-live-驗證">尚未 live 驗證</h3>
+<h3 id="尚未-live-驗證-殘餘風險">尚未 live 驗證／殘餘風險</h3>
 <ul>
-<li><strong>FTW 即時命中</strong>：還沒有實際 FTW target 命中；CLI、probe、intake、fulfill 已用 temp 測試。</li>
-<li><strong>新 Digest 自動 P2</strong>：第一次 live Digest（LM Studio）是由舊流程 P2 報告轉入，非由新 <code>digest_auto</code> P2 產生；流程與 prompt 已在，但需下一個新 watchlist 命中才會首次走完整路徑。</li>
-<li><strong>FTW M2 immediate 輸出</strong>：與 FTW 命中綁定，尚未 live 驗證。</li>
+<li><code>digest_push</code> 多則分段：<code>MAX_MESSAGE_CHARS=3800</code> 與分段邏輯已上線、有測試；尚未有 &gt;3800 字的 live case。</li>
+<li><code>probe_url</code>：若伺服器完全不提供 <code>Last-Modified</code>，仍有首次誤命中風險（RSS／HF／GitHub 已有 freshness）。</li>
+<li>下一次 FTW one-shot 由主人再指定。</li>
+<li><code>info-scan-triage</code> 舊備份預計 2027-01-26 後刪除。</li>
 </ul>
 <hr />
 <h2 id="10-前導清理-2026-12-27-同日">10. 前導清理（2026-12-27 同日）</h2>
-<p>同一日較早完成：</p>
 <ul>
 <li>舊 Lark 主 session <code>20261220_023025_5cd70d13</code>：</li>
 <li>1,892 raw messages；匯出 JSONL 與 Forge Guardrails rendered MD 後刪除。</li>
 <li>state.db 712.1 MB → 512.5 MB（optimize-storage 回收 199.6 MB）。</li>
 <li>secretary 舊 cron sessions：</li>
-<li>2,654 sessions / 51,868 messages。</li>
-<li>保留：高價值 old watchlist/P2/深研、近期、Forge、other；先匯出 2,634 sessions / 443 MB JSONL。</li>
+<li>2,654 sessions / 51,868 messages；先匯出 2,634 sessions / 443 MB JSONL。</li>
 <li>prune 1,416 sessions / 26,535 messages；保留 1,238 / 25,333。</li>
 <li>state.db 516.1 MB → 322.0 MB（FTS + VACUUM 回收 194.1 MB）。</li>
-<li>這些備份在 <code>/home/eye/Downloads/hermes-session-archive/</code>；3 天 TTL 只影響新自動調查產物，不自動刪此 archive。</li>
+<li>備份在 <code>/home/eye/Downloads/hermes-session-archive/</code>；3 天 TTL 只影響新自動調查產物，不自動刪此 archive。</li>
 </ul>
 <hr />
 <h2 id="11-操作入口">11. 操作入口</h2>
 <pre><code class="language-bash"># 狀態
 python3 /home/eye/workspace-hermes/cron/scripts/intel_store.py status
 
-# intake（91d M handler 用）
+# intake（M 完成後，主 secretary）
 python3 /home/eye/workspace-hermes/cron/scripts/intel_store.py intake --file &lt;candidates.jsonl&gt;
 
 # 主人 Digest 回覆
@@ -733,23 +875,25 @@ python3 /home/eye/workspace-hermes/cron/scripts/intel_store.py sweep
 </code></pre>
 <ul>
 <li>Skill：<code>~/.hermes/profiles/secretary/skills/intel-91d-flow/SKILL.md</code></li>
-<li>91d prompt：<code>/home/eye/Downloads/91d-prompt-v2.md</code></li>
+<li>91d prompt：<code>/home/eye/Downloads/91d-prompt-v2.md</code>（僅 P 派工；M/M2 handler 在主 secretary／skill）</li>
 <li>本機摘要：<code>/home/eye/Downloads/91d-new-flow-20261227.md</code></li>
+<li>Ownership／silent guard 專文：<code>intel-91d-ownership-silent-guard-20261227.md</code>（workspace／opc-deploy 同步）</li>
 </ul>
 <hr />
 <h2 id="12-已知限制">12. 已知限制</h2>
 <ol>
 <li>新機制只服務 91d；不要把 FTW／Digest／Disposal 套進其他 cron job。</li>
 <li><code>display_mode</code>（quiet/digest/trace）只保留舊設定，不改變 91d 新流程的 FTW／Digest 分流。</li>
-<li>下一次 Digest push 是 2026-12-28 07:00；目前 19:00 剛完成第一次實際推送。</li>
-<li>Auto retention 第一次執行是 2026-12-28 04:00；本次只做 dry-run，尚未實際 prune 舊 sessions。</li>
-<li><code>hermes-session-archive</code> 不在 3 天 auto retention 內（手動 archive）。</li>
-<li>FTW／新 Digest 自動 P2 的 live 首次路徑仍待下一個命中驗證（見 §9）。</li>
+<li>Digest 多則分段尚未有 &gt;3800 字 live case；已測試。</li>
+<li><code>probe_url</code> 沒有 <code>Last-Modified</code> 時仍有首次誤命中風險。</li>
+<li><code>info-scan-triage</code> 舊備份暫留 30 天；<code>hermes-session-archive</code> 不在 3 天 auto retention 內。</li>
+<li><code>Cronjob Response: ...</code> 的來源要分清楚：91d / Digest Push / Auto retention / cron-health-watchdog 屬 secretary；<code>kanban-report-watchdog</code> 屬 default profile，負責 board 卡，不是 91d 情報流程。</li>
+<li>依賴閘門的 watchdog 誤報已修正；running／真正可 claim 的 progress digest 仍保留（若不要 progress digest，可再改成只寫 log）。</li>
 </ol>
   </main>
 </div>
 <footer class="footer-note">
-  由 <code>intel-91d-ftw-digest-disposal-20261227.md</code> 產生；單一 HTML 檔、無外部資源。最後同步：2026-12-27 19:00（Asia/Taipei）。
+  由 <code>intel-91d-ftw-digest-disposal-20261227.md</code> 產生；單一 HTML 檔、無外部資源。最後同步：2026-12-29 11:40（Asia/Taipei）。
 </footer>
 </body>
 </html>
